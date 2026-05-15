@@ -20,7 +20,7 @@ export default function LoginPage() {
               name="email"
               type="email"
               required
-              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm outline-none focus:border-zinc-900 transition-colors"
+              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition-colors"
               placeholder="name@company.com"
             />
           </div>
@@ -34,14 +34,14 @@ export default function LoginPage() {
               name="password"
               type="password"
               required
-              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm outline-none focus:border-zinc-900 transition-colors"
+              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition-colors"
               placeholder="••••••••"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 bg-zinc-900 text-white rounded-full text-sm font-medium hover:bg-zinc-800 transition-all"
+            className="w-full py-2.5 bg-brand-600 text-white rounded-full text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20"
           >
             Sign In
           </button>

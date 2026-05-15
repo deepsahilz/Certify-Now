@@ -121,6 +121,19 @@
   --font-display: 'Sohne', 'Rational', sans-serif;
   --font-mono: 'Mono', monospace;
   --font-satoshi: 'Satoshi', sans-serif;
+
+  /* Brand Colors */
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
 }
 
 :root {
@@ -142,7 +155,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: zincscale;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .glass-card {
@@ -159,17 +172,20 @@ body {
 }
 
 .btn-primary {
-  background: #111827;
+  background: #7c3aed; /* brand-600 */
   color: #ffffff;
   border-radius: 9999px;
   padding: 0.5rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 500;
   transition: all 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(124, 58, 237, 0.1), 0 2px 4px -1px rgba(124, 58, 237, 0.06);
 }
 
 .btn-primary:hover {
-  background: #1f2937;
+  background: #6d28d9; /* brand-700 */
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.2);
 }
 
 .btn-secondary {
@@ -191,6 +207,7 @@ body {
   padding: 0 0.75rem;
   height: 2.5rem;
   font-size: 0.875rem;
+  color: #111827; /* zinc-900 */
   outline: none;
   transition: border-color 0.2s;
 }
