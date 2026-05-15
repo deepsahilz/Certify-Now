@@ -1,0 +1,95 @@
+================================================================================
+STYLEGUIDE — UI Reference
+================================================================================
+
+PHILOSOPHY
+----------
+Clean, minimal, light-first. Lots of whitespace. Rounded everything.
+No sharp corners on interactive elements. No dark backgrounds (except CTAs).
+
+
+COLORS
+------
+Page background     : bg-zinc-100
+Card / Panel        : bg-white
+Primary text        : text-zinc-900
+Secondary text      : text-zinc-500
+Muted / meta        : text-zinc-400
+Border              : border-zinc-200
+
+Dark CTA button     : bg-zinc-900 text-white
+Blue accent card    : bg-blue-500
+Green accent card   : bg-green-500
+Tag / pill bg       : bg-zinc-100 text-zinc-700
+
+Plan card colors    : bg-green-200 / bg-zinc-900 / bg-purple-200 / bg-yellow-200
+
+
+TYPOGRAPHY
+----------
+Font family         : openai font mostly. No serifs, no decorative fonts.
+Hero title          : text-4xl font-bold
+Section heading     : text-xl font-semibold
+Card heading        : text-base font-semibold
+Body                : text-sm text-zinc-600
+Meta / label        : text-xs text-zinc-400
+
+
+SPACING
+-------
+Base unit: 4px (Tailwind default scale)
+Card padding        : p-5 or p-6
+Section gap         : gap-8 or gap-12
+Inline item gap     : gap-2 or gap-3
+Grid card gap       : gap-4
+
+
+BORDER RADIUS
+-------------
+Buttons / pills     : rounded-full
+Cards               : rounded-2xl
+Inputs              : rounded-lg
+Modals              : rounded-2xl
+Tags                : rounded-full
+
+
+COMPONENTS (quick rules)
+------------------------
+Buttons
+  Primary           : bg-zinc-900 text-white rounded-full px-5 py-2 text-sm font-medium
+  Secondary         : border border-zinc-200 rounded-full px-5 py-2 text-sm
+
+Inputs
+  Default           : border border-zinc-200 rounded-lg px-3 h-10 text-sm focus:border-zinc-900
+
+Cards
+  Default           : bg-white rounded-2xl p-5 shadow-sm
+  Colored hero      : rounded-2xl p-5 text-white (use accent bg)
+
+Tags / Pills
+  Default           : bg-zinc-100 text-zinc-700 rounded-full px-3 py-1 text-xs
+
+Nav links           : text-sm text-zinc-500 hover:text-zinc-900
+Sidebar active item : bg-zinc-100 text-zinc-900 font-medium rounded-lg
+
+Tables
+  Row hover         : hover:bg-zinc-50
+  Header            : text-xs text-zinc-400 font-medium
+  Divider           : divide-y divide-zinc-100
+
+
+ICONS
+-----
+Style   : Outline/stroke only (e.g. Lucide, Heroicons outline)
+Size    : 16px inline, 20px nav/standalone
+Color   : text-zinc-400 default, text-zinc-900 active
+
+
+DON'TS
+------
+- No pure black backgrounds on full pages
+- No serif or decorative fonts
+- No 0px border-radius on any interactive element
+- No filled/solid icon style
+- No more than 2 accent colors per screen
+================================================================================

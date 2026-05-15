@@ -3,16 +3,16 @@ import Link from 'next/link'
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-50 p-4">
-      <div className="w-full max-w-md glass-card p-8 shadow-xl bg-white/50">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold gradient-text">Welcome Back</h1>
-          <p className="text-surface-500 mt-2">Sign in to your account</p>
+    <div className="flex min-h-screen items-center justify-center bg-zinc-100 p-4">
+      <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm border border-zinc-200">
+        <div className="mb-10 text-center">
+          <h1 className="text-4xl font-bold text-zinc-900">Welcome</h1>
+          <p className="text-sm text-zinc-500 mt-2">Sign in to your account</p>
         </div>
 
-        <form action={login} className="space-y-4">
+        <form action={login} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-surface-700 mb-1" htmlFor="email">
+            <label className="block text-xs font-medium text-zinc-400 mb-2 uppercase tracking-wider" htmlFor="email">
               Email Address
             </label>
             <input
@@ -20,13 +20,13 @@ export default function LoginPage() {
               name="email"
               type="email"
               required
-              className="w-full px-4 py-2 border border-surface-200 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none transition-all"
-              placeholder="you@example.com"
+              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm outline-none focus:border-zinc-900 transition-colors"
+              placeholder="name@company.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-surface-700 mb-1" htmlFor="password">
+            <label className="block text-xs font-medium text-zinc-400 mb-2 uppercase tracking-wider" htmlFor="password">
               Password
             </label>
             <input
@@ -34,22 +34,22 @@ export default function LoginPage() {
               name="password"
               type="password"
               required
-              className="w-full px-4 py-2 border border-surface-200 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none transition-all"
+              className="w-full border border-zinc-200 rounded-lg px-4 h-11 text-sm outline-none focus:border-zinc-900 transition-colors"
               placeholder="••••••••"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transform active:scale-[0.98] transition-all shadow-lg shadow-primary-500/20"
+            className="w-full py-2.5 bg-zinc-900 text-white rounded-full text-sm font-medium hover:bg-zinc-800 transition-all"
           >
             Sign In
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-surface-500">
+        <p className="mt-8 text-center text-sm text-zinc-600">
           Don't have an account?{' '}
-          <Link href="/signup" className="text-primary-600 font-semibold hover:underline">
+          <Link href="/signup" className="text-zinc-900 font-semibold hover:underline">
             Sign up
           </Link>
         </p>

@@ -2,23 +2,31 @@ import Link from 'next/link'
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24 bg-surface-50 text-surface-900">
-      <div className="z-10 max-w-5xl w-full items-center justify-between font-mono text-sm lg:flex">
-        <h1 className="text-4xl font-bold gradient-text">CertifyNow V2</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center p-6 sm:p-24 bg-zinc-100 text-zinc-900">
+      <div className="z-10 max-w-5xl w-full flex flex-col items-center justify-center text-center">
+        <div className="inline-block bg-white border border-zinc-200 rounded-full px-4 py-1.5 text-xs font-medium text-zinc-500 mb-8 shadow-sm">
+          Introducing V2
+        </div>
+        <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
+          CertifyNow
+        </h1>
+        <p className="text-lg text-zinc-500 max-w-2xl mb-10">
+          The cleanest, most minimal way to manage and issue beautiful certificates. Built for modern teams.
+        </p>
       </div>
       
-      <div className="mt-12 flex gap-4">
+      <div className="flex flex-col sm:flex-row gap-4 items-center">
         <Link 
-          href="/login" 
-          className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+          href="/signup" 
+          className="bg-zinc-900 text-white rounded-full px-8 py-3 text-sm font-medium hover:bg-zinc-800 transition-all shadow-sm"
         >
           Get Started
         </Link>
         <Link 
-          href="/dashboard" 
-          className="px-6 py-3 border border-surface-200 rounded-lg hover:bg-surface-100 transition-colors"
+          href="/login" 
+          className="bg-white border border-zinc-200 text-zinc-900 rounded-full px-8 py-3 text-sm font-medium hover:bg-zinc-50 transition-all shadow-sm"
         >
-          Dashboard
+          Sign In
         </Link>
       </div>
     </main>
