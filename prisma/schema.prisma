@@ -3,16 +3,36 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
 model User {
-  id              String   @id @default(cuid())
+  id              String           @id @default(cuid())
   name            String
-  email           String   @unique
+  email           String           @unique
   avatarUrl       String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  designTemplates DesignTemplate[]
+}
+
+model DesignTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  // Supabase Storage paths
+  assetPath   String   // Path inside template-assets bucket (original PDF)
+  previewPath String   // Path inside template-previews bucket (PNG thumbnail)
+
+  // Canvas metadata
+  fields      Json     @default("[]") // Array of dynamic field objects
+  width       Float    // PDF page width in pixels (from PDF.js)
+  height      Float    // PDF page height in pixels (from PDF.js)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

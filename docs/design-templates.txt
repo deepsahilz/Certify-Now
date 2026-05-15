@@ -1,0 +1,197 @@
+================================================================================
+DESIGN TEMPLATES — IMPLEMENTATION REFERENCE
+CertifyNow V2
+================================================================================
+
+
+OVERVIEW
+--------
+A Design Template is composed of three parts:
+  1. A background PDF file (uploaded by the user)
+  2. A PNG preview image (auto-generated from the PDF first page)
+  3. A JSON overlay of dynamic text fields (positions, styles, placeholders)
+
+Templates are scoped to individual users. Each user can only access
+and modify their own templates.
+
+
+--------------------------------------------------------------------------------
+FULL USER FLOW
+--------------------------------------------------------------------------------
+
+  /design-templates             → List page (grid of template cards)
+         |
+         └─ Click "New Design"
+              |
+              ↓
+  /design-templates/new         → Upload step
+         |  - User enters template name
+         |  - User uploads a PDF (max 2MB, PDF only)
+         |  - On submit:
+         |      1. PDF is uploaded to Supabase Storage
+         |      2. DB record is created IMMEDIATELY (with empty fields/dims)
+         |      3. User is redirected to /design-templates/[id]/edit
+              |
+              ↓
+  /design-templates/[id]/edit   → Canvas Editor
+         |  - PDF is fetched via a signed URL (5 min TTL)
+         |  - PDF.js renders page 1 to an offscreen canvas
+         |  - Fabric.js loads that canvas as background
+         |  - User adds/edits text fields
+         |  - On save: PATCHes the fields JSON, updates dimensions, and uploads PNG preview
+              |
+              ↓
+  /design-templates             → Back to list
+
+
+  /design-templates/[id]/edit   → Edit existing template
+         - Same editor, pre-loads existing fields from DB
+         - On save: PATCHes the fields JSON and uploads a new preview
+
+
+--------------------------------------------------------------------------------
+STORAGE ARCHITECTURE
+--------------------------------------------------------------------------------
+
+  Bucket: certify-now (private)
+  │
+  ├── template-assets/
+  │     └── {userId}/
+  │           └── {templateId}.pdf     ← original PDF (private, signed URL)
+  │
+  └── template-previews/
+        └── {userId}/
+              └── {templateId}.png     ← PNG thumbnail (public URL)
+
+  Access control is handled via RLS policies (see supabase/storage-rls.sql):
+    - Authenticated users: INSERT/SELECT/UPDATE/DELETE their own files
+    - Public: SELECT on template-previews/ only
+
+
+--------------------------------------------------------------------------------
+DATABASE SCHEMA
+--------------------------------------------------------------------------------
+
+  model DesignTemplate {
+    id          String   @id @default(cuid())
+    name        String
+    ownerId     String                   -- FK to User.id
+    assetPath   String                   -- "template-assets/{userId}/{id}.pdf"
+    previewPath String                   -- "template-previews/{userId}/{id}.png"
+    fields      Json     @default("[]") -- array of field objects (see below)
+    width       Float                    -- canvas width in px (from PDF.js)
+    height      Float                    -- canvas height in px (from PDF.js)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+  }
+
+  Field Object Structure (inside `fields` JSON array):
+  {
+    "id":         "uuid",
+    "label":      "Recipient Name",
+    "key":        "{{name}}",         -- the placeholder token
+    "x":          120,
+    "y":          340,
+    "width":      320,
+    "fontSize":   24,
+    "fontFamily": "OpenAISans",
+    "fontWeight": "normal",           -- "normal" | "bold"
+    "color":      "#111827",
+    "align":      "center"            -- "left" | "center" | "right"
+  }
+
+  Supported Default Placeholders:
+    {{name}}   → Recipient Name
+    {{email}}  → Recipient Email
+    {{id}}     → Certificate ID
+
+
+--------------------------------------------------------------------------------
+API ROUTES
+--------------------------------------------------------------------------------
+
+  GET    /api/templates              List all templates for the current user
+  POST   /api/templates              Create a new template record in DB
+  GET    /api/templates/[id]         Get a single template + signed asset URL
+  PATCH  /api/templates/[id]         Update fields JSON and/or preview path
+  DELETE /api/templates/[id]         Delete template from DB + storage files
+
+  POST   /api/templates/upload       Upload a file to Supabase Storage
+                                     Body: multipart/form-data
+                                       - file       (PDF or PNG blob)
+                                       - templateId (string)
+                                       - type       ("asset" | "preview")
+
+  GET    /api/templates/asset-url    Get a 5-min signed URL for a private PDF
+                                     Query: ?path=template-assets/{uid}/{id}.pdf
+                                     Security: validates path starts with user's id
+
+
+--------------------------------------------------------------------------------
+COMPONENT STRUCTURE
+--------------------------------------------------------------------------------
+
+  src/
+  ├── app/
+  │   ├── (app)/
+  │   │   └── design-templates/
+  │   │       ├── page.js                  ← List view (client component)
+  │   │       ├── new/
+  │   │       │   ├── page.js              ← Upload step
+  │   │       │   └── editor/
+  │   │       │       └── page.js          ← Editor page (reads query params)
+  │   │       └── [id]/
+  │   │           └── edit/
+  │   │               └── page.js          ← Edit existing template
+  │   │
+  │   └── api/
+  │       └── templates/
+  │           ├── route.js                 ← GET list + POST create
+  │           ├── [id]/route.js            ← GET + PATCH + DELETE
+  │           ├── upload/route.js          ← File upload handler
+  │           └── asset-url/route.js       ← Signed URL generator
+  │
+  ├── components/
+  │   └── templates/
+  │       ├── TemplateEditor.js            ← Main canvas editor (Fabric.js)
+  │       ├── FieldPanel.js                ← Right panel: add/edit/remove fields
+  │       └── TemplateCard.js              ← Preview card in the list grid
+  │
+  └── lib/
+      └── storage.js                       ← Supabase storage helpers
+
+
+--------------------------------------------------------------------------------
+LIBRARIES USED
+--------------------------------------------------------------------------------
+
+  fabric        → Canvas editor. Handles draggable/resizable text objects,
+                  background image, serialization of positions.
+
+  pdfjs-dist    → Client-side PDF rendering. Renders page 1 of the uploaded
+                  PDF to an offscreen <canvas>, which Fabric.js then uses as
+                  the non-interactive background image.
+                  Worker loaded from CDN (no server-side binary required).
+
+
+--------------------------------------------------------------------------------
+KEY DESIGN DECISIONS
+--------------------------------------------------------------------------------
+
+  1. PDF rendering is entirely client-side (PDF.js in the browser).
+     Avoids server-side native binary issues with canvas/sharp in Next.js.
+
+  2. The original PDF is stored as a private file. Only the owner can access
+     it via short-lived signed URLs. The preview PNG is public for fast loading.
+
+  3. templateId is generated client-side (crypto.randomUUID()) at upload time,
+     before the DB record is created. This allows the storage path and DB ID
+     to stay in sync from the start.
+
+  4. Canvas dimensions adapt to the PDF page size (scale 1.5x for sharpness),
+     not locked to A4. This supports any certificate layout.
+
+  5. Fields are stored as a flat JSON array — no separate DB table — since
+     fields are always read/written together with the template.
+
+================================================================================
