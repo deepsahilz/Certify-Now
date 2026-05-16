@@ -2,14 +2,23 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, PenTool, Mail, Settings, LogOut } from 'lucide-react'
+import { 
+  LayoutDashboard, 
+  PenTool, 
+  Mail, 
+  Settings, 
+  LogOut, 
+  FileCheck, 
+  Library 
+} from 'lucide-react'
 
 const groups = [
   {
-    label: 'Issue and track',
+    label: 'Overview',
     items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { name: 'Settings', href: '/settings', icon: Settings },
+      { name: 'Issued Docs', href: '/issued-docs', icon: FileCheck },
+      { name: 'Doc Templates', href: '/doc-templates', icon: Library },
     ]
   },
   {
@@ -17,6 +26,12 @@ const groups = [
     items: [
       { name: 'Design Templates', href: '/design-templates', icon: PenTool },
       { name: 'Email Templates', href: '/email-templates', icon: Mail },
+    ]
+  },
+  {
+    label: 'System',
+    items: [
+      { name: 'Settings', href: '/settings', icon: Settings },
     ]
   }
 ]
@@ -30,12 +45,14 @@ export default function Sidebar() {
         <h1 className="text-xl font-bold text-zinc-900 tracking-tight">CertifyNow</h1>
       </div>
 
-      <nav className="flex-1 space-y-8">
+      <nav className="flex-1 space-y-8 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.label}>
-            <h2 className="px-3 text-[10px] font-bold  text-zinc-600 uppercase tracking-wider mb-3">
-              {group.label}
-            </h2>
+            {group.label !== 'Overview' && (
+              <h2 className="px-3 text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">
+                {group.label}
+              </h2>
+            )}
             <div className="space-y-1">
               {group.items.map((item) => {
                 const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -47,13 +64,13 @@ export default function Sidebar() {
                     href={item.href}
                     className={`flex items-center border gap-2 px-3 py-2 text-sm tracking-tight transition-colors ${isActive
                       ? 'bg-brand-50 border-brand-200 text-brand-700 font-bold rounded-lg'
-                      : 'border-transparent text-zinc-900 hover:text-zinc-900 rounded-lg'
+                      : 'border-transparent text-zinc-700 hover:text-zinc-900 rounded-lg'
                       }`}
                   >
                     <Icon
                       size={16}
                       strokeWidth={2}
-                      className={isActive ? 'text-brand-600' : 'text-zinc-900'}
+                      className={isActive ? 'text-brand-600' : 'text-zinc-700'}
                     />
                     {item.name}
                   </Link>

@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import prisma from '@/lib/prisma'
 
-export async function login(formData) {
+export async function login(prevState, formData) {
   const supabase = await createClient()
 
   const data = {
@@ -16,14 +16,17 @@ export async function login(formData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    redirect('/error')
+    return { 
+      error: error.message,
+      email: data.email,
+    }
   }
 
   revalidatePath('/', 'layout')
   redirect('/dashboard')
 }
 
-export async function signup(formData) {
+export async function signup(prevState, formData) {
   const supabase = await createClient()
 
   const name = formData.get('name')
@@ -37,7 +40,11 @@ export async function signup(formData) {
 
   if (error) {
     console.error("Signup error:", error)
-    redirect('/error')
+    return { 
+      error: error.message,
+      email,
+      name,
+    }
   }
 
   // Create corresponding user in our Prisma database
@@ -52,7 +59,8 @@ export async function signup(formData) {
       })
     } catch (dbError) {
       console.error("Database sync error:", dbError)
-      // In production, you might want to handle this gracefully (e.g. queue it or delete auth user)
+      // In production, you might want to handle this gracefully
+      return { error: "Failed to create user profile. Please try again." }
     }
   }
 

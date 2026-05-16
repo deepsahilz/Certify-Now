@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Save, Loader2, ChevronLeft } from 'lucide-react'
+import axios from '@/lib/axios'
 import FieldPanel from './FieldPanel'
 
 const DEFAULT_PLACEHOLDERS = [
@@ -34,8 +35,8 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
       pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
 
       // Get a signed URL for the private PDF
-      const sigRes = await fetch(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
-      const { url } = await sigRes.json()
+      const sigRes = await axios.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
+      const { url } = sigRes.data
 
       // Render PDF page 1 to an offscreen canvas
       const pdfDoc = await pdfjsLib.getDocument(url).promise
@@ -193,29 +194,24 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
 
       // Generate PNG preview
       const previewDataUrl = fabricRef.current.toDataURL({ format: 'png', multiplier: 0.5 })
-      const previewBlob = await (await fetch(previewDataUrl)).blob()
+      const previewBlobRes = await axios.get(previewDataUrl, { responseType: 'blob' })
+      const previewBlob = previewBlobRes.data
 
       const previewForm = new FormData()
       previewForm.append('file', previewBlob, `${templateId}.png`)
       previewForm.append('templateId', templateId)
       previewForm.append('type', 'preview')
 
-      const previewRes = await fetch('/api/templates/upload', { method: 'POST', body: previewForm })
-      const previewData = await previewRes.json()
-      if (!previewRes.ok) throw new Error(previewData.error)
+      const previewRes = await axios.post('/api/templates/upload', previewForm)
+      const previewData = previewRes.data
 
       // Always PATCH — record was already created in the upload step
-      const patchRes = await fetch(`/api/templates/${templateId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fields: updatedFields,
-          previewPath: previewData.path,
-          width: canvasDims.width,
-          height: canvasDims.height,
-        }),
+      await axios.patch(`/api/templates/${templateId}`, {
+        fields: updatedFields,
+        previewPath: previewData.path,
+        width: canvasDims.width,
+        height: canvasDims.height,
       })
-      if (!patchRes.ok) { const d = await patchRes.json(); throw new Error(d.error) }
       router.push('/design-templates')
     } catch (err) {
       setSaveError(err.message || 'Save failed.')

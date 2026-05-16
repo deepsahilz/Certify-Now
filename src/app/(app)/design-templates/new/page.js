@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Upload, FileText, X } from 'lucide-react'
+import axios from '@/lib/axios'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2MB
 
@@ -48,27 +49,21 @@ export default function NewTemplatePage() {
       assetForm.append('templateId', templateId)
       assetForm.append('type', 'asset')
 
-      const assetRes = await fetch('/api/templates/upload', { method: 'POST', body: assetForm })
-      const assetData = await assetRes.json()
-      if (!assetRes.ok) throw new Error(assetData.error)
+      const assetRes = await axios.post('/api/templates/upload', assetForm)
+      const assetData = assetRes.data
 
       // 2. Create DB record immediately (no fields yet, no preview yet)
       //    We send a placeholder previewPath — it will be overwritten on first save
-      const createRes = await fetch('/api/templates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: templateId,
-          name: name.trim(),
-          assetPath: assetData.path,
-          previewPath: `template-previews/pending/${templateId}.png`, // placeholder
-          fields: [],
-          width: 0,  // will be updated on first canvas save
-          height: 0,
-        }),
+      const createRes = await axios.post('/api/templates', {
+        id: templateId,
+        name: name.trim(),
+        assetPath: assetData.path,
+        previewPath: `template-previews/pending/${templateId}.png`, // placeholder
+        fields: [],
+        width: 0,  // will be updated on first canvas save
+        height: 0,
       })
-      const created = await createRes.json()
-      if (!createRes.ok) throw new Error(created.error)
+      const created = createRes.data
 
       // 3. Clean redirect — just the ID
       router.push(`/design-templates/${created.id}/edit`)

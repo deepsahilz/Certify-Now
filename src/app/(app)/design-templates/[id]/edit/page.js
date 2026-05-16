@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import TemplateEditor from '@/components/templates/TemplateEditor'
+import axios from '@/lib/axios'
 
 export default function EditTemplatePage() {
   const { id } = useParams()
@@ -14,9 +15,9 @@ export default function EditTemplatePage() {
   useEffect(() => {
     if (!id) return
     
-    fetch(`/api/templates/${id}`)
-      .then((r) => r.json())
-      .then((data) => {
+    axios.get(`/api/templates/${id}`)
+      .then((res) => {
+        const data = res.data
         if (data.error) { setError(data.error); return }
         setTemplate(data)
       })

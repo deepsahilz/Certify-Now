@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PenTool, Plus } from 'lucide-react'
 import TemplateCard from '@/components/templates/TemplateCard'
+import axios from '@/lib/axios'
 
 export default function DesignTemplatesPage() {
   const router = useRouter()
@@ -11,9 +12,12 @@ export default function DesignTemplatesPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/templates')
-      .then((r) => r.json())
-      .then((data) => { setTemplates(Array.isArray(data) ? data : []); setLoading(false) })
+    axios.get('/api/templates')
+      .then((res) => {
+        const data = res.data
+        setTemplates(Array.isArray(data) ? data : [])
+        setLoading(false)
+      })
       .catch(() => setLoading(false))
   }, [])
 
