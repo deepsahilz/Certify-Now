@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PenTool, Plus } from 'lucide-react'
 import TemplateCard from '@/components/templates/TemplateCard'
-import axios from '@/lib/axios'
+import api from '@/lib/axios'
 
 export default function DesignTemplatesPage() {
   const router = useRouter()
@@ -12,7 +12,7 @@ export default function DesignTemplatesPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    axios.get('/api/templates')
+    api.get('/api/templates')
       .then((res) => {
         const data = res.data
         setTemplates(Array.isArray(data) ? data : [])
@@ -47,7 +47,7 @@ export default function DesignTemplatesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="bg-white rounded-2xl border border-zinc-200 animate-pulse">
-              <div className="bg-zinc-100" style={{ aspectRatio: '1/1.4' }} />
+              <div className="bg-zinc-100 h-50" />
               <div className="p-4 space-y-2">
                 <div className="h-3 bg-zinc-100 rounded-full w-3/4" />
                 <div className="h-2.5 bg-zinc-100 rounded-full w-1/2" />

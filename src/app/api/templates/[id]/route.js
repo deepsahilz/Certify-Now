@@ -51,7 +51,7 @@ export async function PATCH(request, { params }) {
   }
 
   const body = await request.json()
-  const { name, fields, previewPath } = body
+  const { name, fields, previewPath, width, height } = body
 
   const updated = await prisma.designTemplate.update({
     where: { id },
@@ -59,6 +59,8 @@ export async function PATCH(request, { params }) {
       ...(name !== undefined && { name }),
       ...(fields !== undefined && { fields }),
       ...(previewPath !== undefined && { previewPath }),
+      ...(width !== undefined && { width }),
+      ...(height !== undefined && { height }),
     }
   })
 

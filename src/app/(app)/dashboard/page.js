@@ -3,12 +3,8 @@ import { redirect } from 'next/navigation'
 import { logout } from '@/app/(auth)/actions'
 
 export default async function DashboardPage() {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user) {
-    redirect('/login')
-  }
+  // const supabase = await createClient()
+  // await supabase.auth.getUser()
 
   return (
     <div className="bg-zinc-100 min-h-screen">
@@ -38,7 +34,7 @@ export default async function DashboardPage() {
             <p className="text-3xl font-bold text-zinc-900">0</p>
           </div>
         </div>
-        
+
         <div className="bg-white rounded-2xl p-20 text-center border border-zinc-200 shadow-sm">
           <div className="max-w-xs mx-auto">
             <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6 text-zinc-400">

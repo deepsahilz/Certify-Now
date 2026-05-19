@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Trash2, MoreHorizontal } from 'lucide-react'
 import Image from 'next/image'
-import axios from '@/lib/axios'
+import api from '@/lib/axios'
 
 export default function TemplateCard({ template, onDelete }) {
   const router = useRouter()
@@ -15,7 +15,7 @@ export default function TemplateCard({ template, onDelete }) {
     if (!confirm(`Delete "${template.name}"? This cannot be undone.`)) return
     setDeleting(true)
     try {
-      await axios.delete(`/api/templates/${template.id}`)
+      await api.delete(`/api/templates/${template.id}`)
       onDelete(template.id)
     } catch (err) {
       alert('Failed to delete template.')

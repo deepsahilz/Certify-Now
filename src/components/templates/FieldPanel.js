@@ -21,27 +21,19 @@ export default function FieldPanel({
           Add Fields
         </h3>
         <div className="space-y-2">
-          {defaultPlaceholders.map((p) => {
-            const alreadyAdded = fields.some((f) => f.key === p.key)
-            return (
-              <button
-                key={p.key}
-                onClick={() => !alreadyAdded && onAdd(p)}
-                disabled={alreadyAdded}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors border ${
-                  alreadyAdded
-                    ? 'border-zinc-100 text-zinc-400 bg-zinc-50 cursor-not-allowed'
-                    : 'border-zinc-200 text-zinc-900 hover:border-brand-300 hover:bg-brand-50 font-medium'
-                }`}
-              >
-                <Type size={14} className={alreadyAdded ? 'text-zinc-400' : 'text-brand-600'} />
-                <div>
-                  <p className="text-sm font-medium">{p.label}</p>
-                  <p className="text-xs text-zinc-500 font-mono">{p.key}</p>
-                </div>
-              </button>
-            )
-          })}
+          {defaultPlaceholders.map((p) => (
+            <button
+              key={p.key}
+              onClick={() => onAdd(p)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors border border-zinc-200 text-zinc-900 hover:border-brand-300 hover:bg-brand-50 font-medium"
+            >
+              <Type size={14} className="text-brand-600" />
+              <div>
+                <p className="text-sm font-medium">{p.label}</p>
+                <p className="text-xs text-zinc-500 font-mono">{p.key}</p>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -87,6 +79,16 @@ export default function FieldPanel({
             Properties
           </h3>
           <div className="space-y-4">
+            {/* Read-only placeholder key display */}
+            <div>
+              <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+                Placeholder
+              </label>
+              <div className="w-full border border-zinc-100 bg-zinc-50 rounded-lg px-3 h-10 text-sm text-zinc-500 font-mono flex items-center">
+                {selected.key}
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
                 Font Size

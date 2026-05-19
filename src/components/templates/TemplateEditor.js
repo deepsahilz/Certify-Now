@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Save, Loader2, ChevronLeft } from 'lucide-react'
-import axios from '@/lib/axios'
+import api from '@/lib/axios'
 import FieldPanel from './FieldPanel'
 
 const DEFAULT_PLACEHOLDERS = [
-  { label: 'Recipient Name', key: '{{name}}' },
-  { label: 'Email', key: '{{email}}' },
-  { label: 'Certificate ID', key: '{{id}}' },
+  { label: 'Recipient Name', key: '[name]' },
+  { label: 'Email', key: '[email]' },
+  { label: 'Certificate ID', key: '[id]' },
 ]
 
 export default function TemplateEditor({ templateId, templateName, assetPath, existingFields = [] }) {
@@ -22,6 +22,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
   const [saveError, setSaveError] = useState('')
   const [canvasReady, setCanvasReady] = useState(false)
   const [canvasDims, setCanvasDims] = useState({ width: 0, height: 0 })
+  const [initError, setInitError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -34,32 +35,40 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
 
       pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
 
-      // Get a signed URL for the private PDF
-      const sigRes = await axios.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
+      const sigRes = await api.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
       const { url } = sigRes.data
 
-      // Render PDF page 1 to an offscreen canvas
       const pdfDoc = await pdfjsLib.getDocument(url).promise
       const page = await pdfDoc.getPage(1)
-      // Calculate fitting scale based on screen size
+
       const headerHeight = 100
       const padding = 100
       const sidePanelWidth = 350
-      
+
       const availableWidth = window.innerWidth - 256 - sidePanelWidth - padding
       const availableHeight = window.innerHeight - headerHeight - padding
-      
+
       const baseViewport = page.getViewport({ scale: 1 })
       const scaleX = availableWidth / baseViewport.width
       const scaleY = availableHeight / baseViewport.height
-      const fittingScale = Math.min(scaleX, scaleY, 1.5) // Max 1.5x for quality
-      
+      const fittingScale = Math.min(scaleX, scaleY, 1.5)
+
       const viewport = page.getViewport({ scale: fittingScale })
+      const renderMultiplier = 2.5
+      const highResViewport = page.getViewport({ scale: fittingScale * renderMultiplier })
 
       const offscreen = document.createElement('canvas')
-      offscreen.width = viewport.width
-      offscreen.height = viewport.height
-      await page.render({ canvasContext: offscreen.getContext('2d'), viewport }).promise
+      offscreen.width = highResViewport.width
+      offscreen.height = highResViewport.height
+
+      const context = offscreen.getContext('2d')
+      context.imageSmoothingEnabled = true
+      context.imageSmoothingQuality = 'high'
+
+      await page.render({
+        canvasContext: context,
+        viewport: highResViewport,
+      }).promise
 
       if (cancelled) return
 
@@ -71,27 +80,16 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
       fabricRef.current = fc
 
       const bgImage = await FabricImage.fromURL(offscreen.toDataURL())
-      
-      bgImage.set({
-        selectable: false,
-        evented: false,
-        originX: 'left',
-        originY: 'top',
-        left: 0,
-        top: 0
-      })
-      
+      bgImage.set({ selectable: false, evented: false, originX: 'left', originY: 'top', left: 0, top: 0 })
       bgImage.scaleToWidth(w)
       bgImage.scaleToHeight(h)
-      
       fc.backgroundImage = bgImage
       fc.renderAll()
 
-      // Restore any existing fields
       if (existingFields.length > 0) {
-        const { IText } = await import('fabric')
+        const { Textbox } = await import('fabric')
         existingFields.forEach((field) => {
-          const text = new IText(field.key, {
+          const text = new Textbox(field.key, {
             left: field.x, top: field.y,
             fontSize: field.fontSize ?? 24,
             fontFamily: field.fontFamily ?? 'OpenAISans',
@@ -100,6 +98,9 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
             textAlign: field.align ?? 'left',
             width: field.width ?? 300,
             data: { fieldId: field.id },
+            // Lock text content — only position/style is editable
+            editable: false,
+            lockUniScaling: true,
           })
           fc.add(text)
         })
@@ -112,10 +113,16 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
       })
       fc.on('selection:cleared', () => setSelectedField(null))
 
-      setCanvasReady(true)
+      if (!cancelled) setCanvasReady(true)
     }
 
-    initCanvas().catch(console.error)
+    initCanvas().catch((err) => {
+      if (!cancelled) {
+        console.error('Canvas init failed:', err)
+        setInitError('Failed to load template. Please refresh and try again.')
+      }
+    })
+
     return () => {
       cancelled = true
       if (fabricRef.current) {
@@ -123,26 +130,32 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         fabricRef.current = null
       }
     }
-  }, [assetPath])
+  }, [assetPath, existingFields])
 
   const addField = useCallback(async (placeholder) => {
     if (!fabricRef.current) return
-    const { IText } = await import('fabric')
+    const { Textbox } = await import('fabric')
 
     const fieldId = crypto.randomUUID()
+    // Offset each new field slightly so stacked fields are visible
+    const existingCount = fabricRef.current.getObjects().length
+    const offset = existingCount * 20
     const newField = {
       id: fieldId, label: placeholder.label, key: placeholder.key,
-      x: 60, y: 60, width: 320, fontSize: 24,
+      x: 60 + offset, y: 60 + offset, width: 320, fontSize: 24,
       fontFamily: 'OpenAISans', fontWeight: 'normal',
       color: '#111827', align: 'center',
     }
 
-    const text = new IText(placeholder.key, {
+    const text = new Textbox(placeholder.key, {
       left: newField.x, top: newField.y,
       fontSize: newField.fontSize, fontFamily: newField.fontFamily,
       fill: newField.color, fontWeight: newField.fontWeight,
       textAlign: newField.align, width: newField.width,
       data: { fieldId },
+      // Lock text content — only position/style is editable
+      editable: false,
+      lockUniScaling: true,
     })
 
     fabricRef.current.add(text)
@@ -157,11 +170,11 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     if (!fabricRef.current) return
     const obj = fabricRef.current.getObjects().find((o) => o.data?.fieldId === fieldId)
     if (!obj) return
+    // Text (key) is intentionally not updatable — it's a locked placeholder
     if (updates.fontSize !== undefined) obj.set('fontSize', updates.fontSize)
     if (updates.color !== undefined) obj.set('fill', updates.color)
     if (updates.fontWeight !== undefined) obj.set('fontWeight', updates.fontWeight)
     if (updates.align !== undefined) obj.set('textAlign', updates.align)
-    if (updates.key !== undefined) obj.set('text', updates.key)
     fabricRef.current.renderAll()
   }, [])
 
@@ -179,7 +192,6 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     setSaveError('')
 
     try {
-      // Sync positions from canvas objects into fields
       const updatedFields = fields.map((field) => {
         const obj = fabricRef.current.getObjects().find((o) => o.data?.fieldId === field.id)
         if (!obj) return field
@@ -192,36 +204,55 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         }
       })
 
-      // Generate PNG preview
-      const previewDataUrl = fabricRef.current.toDataURL({ format: 'png', multiplier: 0.5 })
-      const previewBlobRes = await axios.get(previewDataUrl, { responseType: 'blob' })
-      const previewBlob = previewBlobRes.data
+      // ✅ Fixed: convert dataURL to blob directly — no network request needed
+      const previewDataUrl = fabricRef.current.toDataURL({ format: 'png', multiplier: 2 })
+      const base64 = previewDataUrl.split(',')[1]
+      const binary = atob(base64)
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+      const previewBlob = new Blob([bytes], { type: 'image/png' })
 
       const previewForm = new FormData()
       previewForm.append('file', previewBlob, `${templateId}.png`)
       previewForm.append('templateId', templateId)
       previewForm.append('type', 'preview')
 
-      const previewRes = await axios.post('/api/templates/upload', previewForm)
+      const previewRes = await api.post('/api/templates/upload', previewForm)
       const previewData = previewRes.data
 
-      // Always PATCH — record was already created in the upload step
-      await axios.patch(`/api/templates/${templateId}`, {
+      await api.patch(`/api/templates/${templateId}`, {
         fields: updatedFields,
         previewPath: previewData.path,
         width: canvasDims.width,
         height: canvasDims.height,
       })
+
       router.push('/design-templates')
     } catch (err) {
-      setSaveError(err.message || 'Save failed.')
+      const message = err.response?.data?.message || err.message || 'Save failed.'
+      setSaveError(message)
       setSaving(false)
     }
   }, [fields, canvasReady, canvasDims, templateId, router])
 
+  // Error state — canvas failed to initialize
+  if (initError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen gap-4">
+        <p className="text-zinc-700 font-medium">{initError}</p>
+        <button
+          onClick={() => router.push('/design-templates')}
+          className="text-sm text-brand-600 hover:underline font-medium"
+        >
+          Back to Templates
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-zinc-100">
-      {/* Top bar — positioned relative to the app layout offset */}
+      {/* Top bar */}
       <div className="absolute top-0 left-64 right-0 z-20 bg-white border-b border-zinc-200 px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
@@ -247,17 +278,17 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
 
       {/* Canvas area */}
       <div className="flex-1 pt-20 overflow-auto flex items-start justify-center p-12 bg-zinc-100">
-        <div className="shadow-2xl rounded-lg overflow-hidden bg-white relative">
+        <div
+          className="shadow-2xl rounded-lg overflow-hidden bg-white relative transition-all duration-500"
+          style={{ minWidth: canvasReady ? 'auto' : '800px', minHeight: canvasReady ? 'auto' : '560px' }}
+        >
           {!canvasReady && (
-            <div
-              className="absolute inset-0 bg-zinc-50 flex flex-col items-center justify-center gap-3 z-10"
-              style={{ minWidth: '600px', minHeight: '800px' }}
-            >
+            <div className="absolute inset-0 bg-zinc-50 flex flex-col items-center justify-center gap-3 z-10">
               <Loader2 size={32} className="animate-spin text-brand-600" />
               <p className="text-base text-zinc-700 font-bold">Initializing Canvas…</p>
             </div>
           )}
-          <div className="overflow-hidden">
+          <div className={`overflow-hidden transition-opacity duration-500 ${canvasReady ? 'opacity-100' : 'opacity-0'}`}>
             <canvas ref={canvasRef} />
           </div>
         </div>

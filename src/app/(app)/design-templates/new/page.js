@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Upload, FileText, X } from 'lucide-react'
-import axios from '@/lib/axios'
+import api from '@/lib/axios'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2MB
 
@@ -49,12 +49,12 @@ export default function NewTemplatePage() {
       assetForm.append('templateId', templateId)
       assetForm.append('type', 'asset')
 
-      const assetRes = await axios.post('/api/templates/upload', assetForm)
+      const assetRes = await api.post('/api/templates/upload', assetForm)
       const assetData = assetRes.data
 
       // 2. Create DB record immediately (no fields yet, no preview yet)
       //    We send a placeholder previewPath — it will be overwritten on first save
-      const createRes = await axios.post('/api/templates', {
+      const createRes = await api.post('/api/templates', {
         id: templateId,
         name: name.trim(),
         assetPath: assetData.path,
