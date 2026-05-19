@@ -1,0 +1,243 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import Image from 'next/image'
+import { ArrowLeft, PenTool, Mail, Check, Loader2 } from 'lucide-react'
+import api from '@/lib/axios'
+
+export default function NewDocTemplatePage() {
+  const router = useRouter()
+
+  // Form state
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [selectedDesignId, setSelectedDesignId] = useState(null)
+
+  // Design template picker state
+  const [designTemplates, setDesignTemplates] = useState([])
+  const [loadingDesigns, setLoadingDesigns] = useState(true)
+
+  // Submit state
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    api.get('/api/templates')
+      .then((res) => {
+        setDesignTemplates(Array.isArray(res.data) ? res.data : [])
+        setLoadingDesigns(false)
+      })
+      .catch(() => setLoadingDesigns(false))
+  }, [])
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError(null)
+
+    if (!name.trim()) {
+      setError('Event name is required.')
+      return
+    }
+
+    setSaving(true)
+    try {
+      await api.post('/api/doc-templates', {
+        name: name.trim(),
+        description: description.trim() || null,
+        designTemplateId: selectedDesignId,
+      })
+      router.push('/doc-templates')
+    } catch (err) {
+      setError(err?.response?.data?.error ?? 'Something went wrong. Please try again.')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <main className="p-10 w-full max-w-3xl mx-auto">
+      {/* Back button */}
+      <button
+        onClick={() => router.back()}
+        className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors mb-8"
+      >
+        <ArrowLeft size={15} />
+        Back
+      </button>
+
+      <header className="mb-8">
+        <h2 className="text-3xl font-bold text-zinc-900">New Doc Template</h2>
+        <p className="text-sm text-zinc-500 mt-1.5">
+          Give your event a name, pick a design template, and save.
+        </p>
+      </header>
+
+      <form onSubmit={handleSubmit} className="space-y-8">
+
+        {/* ── Event Info ── */}
+        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
+          <h3 className="text-sm font-semibold text-zinc-900">Event Info</h3>
+
+          <div className="space-y-1.5">
+            <label htmlFor="doc-name" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
+              Event Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="doc-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. React Summit 2025"
+              className="input-default w-full"
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="doc-description" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
+              Description <span className="text-zinc-400 font-normal normal-case">(optional)</span>
+            </label>
+            <textarea
+              id="doc-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Brief description of the event or certificate batch…"
+              rows={3}
+              className="input-default w-full resize-none py-2.5 h-auto"
+            />
+          </div>
+        </section>
+
+        {/* ── Design Template Picker ── */}
+        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-zinc-900">Design Template</h3>
+            <p className="text-xs text-zinc-500 mt-0.5">Select the certificate layout to use for this event.</p>
+          </div>
+
+          {loadingDesigns ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="rounded-xl border border-zinc-100 bg-zinc-50 animate-pulse h-32" />
+              ))}
+            </div>
+          ) : designTemplates.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 py-10 text-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50">
+              <PenTool size={22} className="text-zinc-400" />
+              <p className="text-sm text-zinc-600 font-medium">No design templates yet.</p>
+              <button
+                type="button"
+                onClick={() => router.push('/design-templates/new')}
+                className="text-xs text-brand-600 font-semibold hover:underline"
+              >
+                Create one first →
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {/* None option */}
+              <button
+                type="button"
+                onClick={() => setSelectedDesignId(null)}
+                className={`relative rounded-xl border-2 overflow-hidden h-32 flex items-center justify-center text-xs font-medium transition-all
+                  ${selectedDesignId === null
+                    ? 'border-brand-500 bg-brand-50 text-brand-700'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-300'
+                  }`}
+              >
+                {selectedDesignId === null && (
+                  <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center">
+                    <Check size={11} strokeWidth={3} className="text-white" />
+                  </div>
+                )}
+                None
+              </button>
+
+              {designTemplates.map((dt) => (
+                <button
+                  key={dt.id}
+                  type="button"
+                  onClick={() => setSelectedDesignId(dt.id)}
+                  className={`relative rounded-xl border-2 overflow-hidden h-32 transition-all group
+                    ${selectedDesignId === dt.id
+                      ? 'border-brand-500 shadow-md shadow-brand-200'
+                      : 'border-zinc-200 hover:border-zinc-300'
+                    }`}
+                >
+                  {/* Preview thumbnail */}
+                  {dt.previewUrl ? (
+                    <Image
+                      src={dt.previewUrl}
+                      alt={dt.name}
+                      fill
+                      className="object-cover"
+                      sizes="200px"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
+                      <PenTool size={20} className="text-zinc-400" />
+                    </div>
+                  )}
+
+                  {/* Selected check */}
+                  {selectedDesignId === dt.id && (
+                    <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center z-10">
+                      <Check size={11} strokeWidth={3} className="text-white" />
+                    </div>
+                  )}
+
+                  {/* Name label */}
+                  <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm px-2 py-1.5">
+                    <p className="text-[10px] font-semibold text-zinc-800 truncate">{dt.name}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ── Email Template (stubbed) ── */}
+        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm">
+          <h3 className="text-sm font-semibold text-zinc-900 mb-3">Email Template</h3>
+          <div className="flex items-center gap-3 bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 opacity-70 cursor-not-allowed">
+            <Mail size={16} className="text-zinc-400 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-zinc-700">Default System Email</p>
+              <p className="text-xs text-zinc-500 mt-0.5">Custom email templates coming soon.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Error + Submit ── */}
+        {error && (
+          <p className="text-sm text-red-600 font-medium px-1">{error}</p>
+        )}
+
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="btn-secondary px-5 py-2"
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {saving ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                Saving…
+              </>
+            ) : (
+              'Create Doc Template'
+            )}
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}

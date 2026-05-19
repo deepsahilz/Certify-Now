@@ -16,13 +16,15 @@ model User {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   designTemplates DesignTemplate[]
+  docTemplates    DocTemplate[]
+  issuedDocs      IssuedDoc[]
 }
 
 model DesignTemplate {
-  id          String   @id @default(cuid())
+  id          String        @id @default(cuid())
   name        String
   ownerId     String
-  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   // Supabase Storage paths
   assetPath   String   // Path inside template-assets bucket (original PDF)
@@ -35,4 +37,40 @@ model DesignTemplate {
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  docTemplates DocTemplate[]
+}
+
+model DocTemplate {
+  id               String          @id @default(cuid())
+  name             String          // Event name
+  description      String?         // Event description
+  ownerId          String
+  owner            User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  designTemplateId String?
+  designTemplate   DesignTemplate? @relation(fields: [designTemplateId], references: [id], onDelete: SetNull)
+
+  // Email template is stubbed — store as a plain string ID for now
+  emailTemplateId  String?         // placeholder, no relation yet
+
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  issuedDocs       IssuedDoc[]
+}
+
+model IssuedDoc {
+  id             String      @id @default(cuid())
+  recipientName  String
+  recipientEmail String
+  status         String      @default("ISSUED") // "PENDING", "ISSUED", "FAILED"
+  values         Json        @default("{}") // key-value map for dynamic fields
+
+  docTemplateId  String
+  docTemplate    DocTemplate @relation(fields: [docTemplateId], references: [id], onDelete: Cascade)
+
+  ownerId        String
+  owner          User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }

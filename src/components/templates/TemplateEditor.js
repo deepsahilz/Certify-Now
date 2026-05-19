@@ -12,7 +12,7 @@ const DEFAULT_PLACEHOLDERS = [
   { label: 'Certificate ID', key: '[id]' },
 ]
 
-export default function TemplateEditor({ templateId, templateName, assetPath, existingFields = [] }) {
+export default function TemplateEditor({ templateId, templateName, assetPath, existingFields = [], savedWidth, savedHeight }) {
   const router = useRouter()
   const canvasRef = useRef(null)
   const fabricRef = useRef(null)
@@ -88,15 +88,18 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
 
       if (existingFields.length > 0) {
         const { Textbox } = await import('fabric')
+        const scaleFactor = savedWidth ? w / savedWidth : 1
+
         existingFields.forEach((field) => {
           const text = new Textbox(field.key, {
-            left: field.x, top: field.y,
-            fontSize: field.fontSize ?? 24,
+            left: field.x * scaleFactor,
+            top: field.y * scaleFactor,
+            fontSize: (field.fontSize ?? 24) * scaleFactor,
             fontFamily: field.fontFamily ?? 'OpenAISans',
             fill: field.color ?? '#111827',
             fontWeight: field.fontWeight ?? 'normal',
             textAlign: field.align ?? 'left',
-            width: field.width ?? 300,
+            width: (field.width ?? 300) * scaleFactor,
             data: { fieldId: field.id },
             // Lock text content — only position/style is editable
             editable: false,
@@ -130,7 +133,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         fabricRef.current = null
       }
     }
-  }, [assetPath, existingFields])
+  }, [assetPath, existingFields, savedWidth])
 
   const addField = useCallback(async (placeholder) => {
     if (!fabricRef.current) return
