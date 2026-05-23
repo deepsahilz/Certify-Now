@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { PenTool, Plus } from 'lucide-react'
+import { PenTool, Plus, AlertTriangle } from 'lucide-react'
 import TemplateCard from '@/components/templates/TemplateCard'
 import api from '@/lib/axios'
 
@@ -10,6 +10,8 @@ export default function DesignTemplatesPage() {
   const router = useRouter()
   const [templates, setTemplates] = useState([])
   const [loading, setLoading] = useState(true)
+  const [editingTemplate, setEditingTemplate] = useState(null)
+  const [showWarningModal, setShowWarningModal] = useState(false)
 
   useEffect(() => {
     api.get('/api/templates')
@@ -23,6 +25,15 @@ export default function DesignTemplatesPage() {
 
   function handleDelete(id) {
     setTemplates((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  function handleEditClick(template) {
+    if (template.hasIssuedDocs) {
+      setEditingTemplate(template)
+      setShowWarningModal(true)
+    } else {
+      router.push(`/design-templates/${template.id}/edit`)
+    }
   }
 
   return (
@@ -75,8 +86,47 @@ export default function DesignTemplatesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {templates.map((t) => (
-            <TemplateCard key={t.id} template={t} onDelete={handleDelete} />
+            <TemplateCard key={t.id} template={t} onDelete={handleDelete} onEdit={handleEditClick} />
           ))}
+        </div>
+      )}
+
+      {/* Warning Modal */}
+      {showWarningModal && editingTemplate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/70 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-6">
+              <div className='flex items-center gap-3'>
+
+                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mb-5">
+                  <AlertTriangle className="text-amber-600" size={20} />
+                </div>
+                <h3 className="text-xl font-bold -mt-2 text-zinc-900 mb-2">Active Template Warning</h3>
+              </div>
+              <p className="text-zinc-600 text-sm mb-6 leading-relaxed">
+                Certificates have already been issued using <span className="font-semibold text-zinc-800">"{editingTemplate.name}"</span>.
+                Editing this will permanently alter the appearance of all previously issued certificates if they are downloaded again.
+                We highly recommend duplicating this template instead.
+              </p>
+              <div className="flex gap-3 justify-end">
+                <button
+                  onClick={() => {
+                    setShowWarningModal(false)
+                    setEditingTemplate(null)
+                  }}
+                  className="px-5 py-2.5 rounded-full text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => router.push(`/design-templates/${editingTemplate.id}/edit`)}
+                  className="px-5 py-2.5 rounded-full text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 transition-colors shadow-sm"
+                >
+                  Edit Anyway
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </main>

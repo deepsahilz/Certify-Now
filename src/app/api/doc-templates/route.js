@@ -23,6 +23,9 @@ export async function GET() {
       emailTemplateId: true,
       createdAt: true,
       updatedAt: true,
+      _count: {
+        select: { issuedDocs: true }
+      },
       designTemplate: {
         select: {
           id: true,
@@ -41,6 +44,7 @@ export async function GET() {
           previewUrl: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${dt.designTemplate.previewPath}`,
         }
       : null,
+    issuedCount: dt._count?.issuedDocs || 0
   }))
 
   return NextResponse.json(withUrls)

@@ -92,11 +92,18 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
 
         {/* Bottom Metadata & Badges */}
         <div className="flex items-center justify-between gap-2 mt-0.5">
-          <div className="flex items-center gap-1.5">
-            <Mail size={11} className="text-zinc-400 flex-shrink-0" />
-            <span className="text-[10px] text-zinc-500 font-medium">Default System Email</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1">
+              <Mail size={11} className="text-zinc-400 flex-shrink-0" />
+              <span className="text-[10px] text-zinc-500 font-medium">Default Email</span>
+            </div>
+            {(docTemplate.issuedCount > 0) && (
+              <span className="text-[9px] bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded font-bold tracking-wide uppercase">
+                {docTemplate.issuedCount} Issued
+              </span>
+            )}
           </div>
-          <span className="text-[11px] text-zinc-400 font-medium">
+          <span className="text-[11px] text-zinc-400 font-medium shrink-0">
             Edited {relativeTime}
           </span>
         </div>

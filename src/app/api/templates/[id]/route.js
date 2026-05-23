@@ -21,6 +21,15 @@ export async function GET(request, { params }) {
 
   const template = await prisma.designTemplate.findUnique({
     where: { id },
+    include: {
+      docTemplates: {
+        include: {
+          _count: {
+            select: { issuedDocs: true }
+          }
+        }
+      }
+    }
   })
 
   if (!template || template.ownerId !== user.id) {
@@ -31,8 +40,12 @@ export async function GET(request, { params }) {
     .from(BUCKET)
     .createSignedUrl(template.assetPath, 300)
 
+  const issuedCount = template.docTemplates.reduce((sum, docTpl) => sum + docTpl._count.issuedDocs, 0)
+  const hasIssuedDocs = issuedCount > 0
+
   return NextResponse.json({
     ...template,
+    hasIssuedDocs,
     assetUrl: signedData?.signedUrl ?? null,
     previewUrl: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${template.previewPath}`,
   })

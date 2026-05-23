@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus, Trash2, Type, ChevronDown, ChevronRight } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Plus, Trash2, Type, ChevronDown, ChevronRight, X } from 'lucide-react'
 
 export default function FieldPanel({
   fields,
@@ -20,10 +20,67 @@ export default function FieldPanel({
     properties: true
   })
 
+  const [customFieldLabel, setCustomFieldLabel] = useState('')
+  const [localCustomFields, setLocalCustomFields] = useState([])
+  const [isAddingCustomField, setIsAddingCustomField] = useState(false)
+
+  // Extract custom fields already placed on the canvas
+  const canvasCustomFields = useMemo(() => {
+    const defaultKeys = new Set(defaultPlaceholders.map(p => p.key))
+    const custom = []
+    const seen = new Set(defaultKeys)
+
+    fields.forEach(f => {
+      if (!seen.has(f.key)) {
+        seen.add(f.key)
+        custom.push({ key: f.key, label: f.label })
+      }
+    })
+    return custom
+  }, [fields, defaultPlaceholders])
+
+  // Combine canvas custom fields with locally created (but not yet placed) custom fields
+  const allCustomFields = useMemo(() => {
+    const combined = [...canvasCustomFields]
+    const existingKeys = new Set(canvasCustomFields.map(c => c.key))
+
+    localCustomFields.forEach(lcf => {
+      if (!existingKeys.has(lcf.key)) {
+        combined.push(lcf)
+      }
+    })
+    return combined
+  }, [canvasCustomFields, localCustomFields])
+
+  const rawLabel = customFieldLabel.trim()
+  let realTimeKey = ''
+  let realTimeError = ''
+
+  if (rawLabel) {
+    if (!/^[a-zA-Z ]+$/.test(rawLabel)) {
+      realTimeError = 'Only letters and spaces are allowed.'
+    } else {
+      realTimeKey = `[ ${rawLabel.toLowerCase().replace(/\s+/g, '_')} ]`
+
+      const isDefault = defaultPlaceholders.some(p => p.key === realTimeKey)
+      const isCustom = allCustomFields.some(p => p.key === realTimeKey)
+
+      if (isDefault) realTimeError = 'A default field with this name already exists.'
+      else if (isCustom) realTimeError = 'A custom field with this name already exists.'
+    }
+  }
+
+  const handleAddCustomField = () => {
+    if (!rawLabel || realTimeError) return
+    setLocalCustomFields(prev => [...prev, { key: realTimeKey, label: rawLabel }])
+    setCustomFieldLabel('')
+    setIsAddingCustomField(false)
+  }
+
   const togglePanel = (panel) => setExpanded(prev => ({ ...prev, [panel]: !prev[panel] }))
 
   return (
-    <aside className="w-72 border-l  border-zinc-200 bg-white flex flex-col h-screen pt-16 overflow-y-auto flex-shrink-0">
+    <aside className="w-72 border-l  border-zinc-200 bg-white flex flex-col h-screen pt-2 overflow-y-auto flex-shrink-0">
       {/* Add Fields */}
       <div className="px-5 py-3 border-b border-zinc-200">
         <button
@@ -36,20 +93,92 @@ export default function FieldPanel({
           {expanded.addFields ? <ChevronDown size={16} className="text-zinc-400 group-hover:text-zinc-600" /> : <ChevronRight size={16} className="text-zinc-400 group-hover:text-zinc-600" />}
         </button>
         {expanded.addFields && (
-          <div className="space-y-2 mt-4">
+          <div className="flex flex-wrap gap-2 mt-3 mb-2 items-center">
             {defaultPlaceholders.map((p) => (
               <button
                 key={p.key}
                 onClick={() => onAdd(p)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors border border-zinc-200 text-zinc-900 hover:border-brand-300 hover:bg-brand-50 font-medium"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 transition-colors cursor-pointer "
               >
-                <Type size={14} className="text-brand-600" />
-                <div>
-                  <p className="text-sm font-medium">{p.label}</p>
-                  <p className="text-xs text-zinc-500 font-mono">{p.key}</p>
-                </div>
+                <Type size={12} className="opacity-70 text-brand-700" />
+                <span className="text-xs font-semibold">{p.label}</span>
               </button>
             ))}
+
+            {allCustomFields.length > 0 && (
+              <>
+                <div className="w-full text-[10px] mt-2 font-bold text-zinc-400 uppercase tracking-wider">Custom</div>
+                {allCustomFields.map((p) => (
+                  <button
+                    key={p.key}
+                    onClick={() => onAdd(p)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 transition-colors cursor-pointer "
+                  >
+                    <Type size={12} className="opacity-70 text-brand-700" />
+                    <span className="text-xs font-semibold">{p.label}</span>
+                  </button>
+                ))}
+              </>
+            )}
+
+            {!isAddingCustomField ? (
+              <button
+                onClick={() => setIsAddingCustomField(true)}
+                className="flex items-center gap-1.5 pl-2 pr-3 py-1.5 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 text-zinc-500 hover:border-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+              >
+                <Plus size={12} />
+                <span className="text-xs font-semibold mb-[-2px]">New</span>
+              </button>
+            ) : (
+              <div className="w-full pt-3 mt-1 border-t border-zinc-300">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    autoFocus
+                    placeholder="Custom field name..."
+                    value={customFieldLabel}
+                    onChange={(e) => setCustomFieldLabel(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleAddCustomField()
+                      if (e.key === 'Escape') {
+                        setIsAddingCustomField(false)
+                        setCustomFieldLabel('')
+                      }
+                    }}
+                    className={`flex-1 border rounded-md px-2.5 py-1.5 text-xs text-zinc-900 outline-none transition-colors placeholder:text-zinc-600 ${realTimeError ? 'border-red-300 focus:border-red-500 bg-red-50' : 'border-zinc-300 focus:border-zinc-900'
+                      }`}
+                  />
+                  <button
+                    onClick={handleAddCustomField}
+                    disabled={!customFieldLabel.trim()}
+                    className="bg-zinc-900 text-white p-1.5 rounded-md hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <Plus size={14} />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsAddingCustomField(false)
+                      setCustomFieldLabel('')
+                    }}
+                    className="bg-zinc-100 text-zinc-500 p-1.5 rounded-md hover:bg-zinc-200 hover:text-zinc-800 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+
+                <div className="flex items-center mt-1.5 px-1 h-3">
+                  {realTimeError ? (
+                    <p className="text-[10px] text-red-500 font-medium">
+                      {realTimeError}
+                    </p>
+                  ) : realTimeKey ? (
+                    <p className="text-[10px] text-brand-600 font-mono font-medium">
+                      Key: {realTimeKey}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -70,25 +199,25 @@ export default function FieldPanel({
             {fields.length === 0 ? (
               <p className="text-xs text-zinc-500">No fields added yet.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {fields.map((f) => (
                   <div
                     key={f.id}
                     onClick={() => onSelect(f.id)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg border cursor-pointer transition-colors ${f.id === selectedFieldId
+                    className={`flex items-center justify-between px-2.5 py-1.5 rounded-md border cursor-pointer transition-colors ${f.id === selectedFieldId
                       ? 'bg-brand-50 border-brand-200 text-brand-700'
                       : 'border-zinc-200 text-zinc-900 hover:bg-zinc-50'
                       }`}
                   >
-                    <div>
-                      <p className="text-sm font-semibold">{f.label}</p>
-                      <p className="text-xs text-zinc-500 font-mono">{f.key}</p>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-xs font-semibold truncate">{f.label}</span>
+                      <span className="text-[10px] text-zinc-400 font-mono flex-shrink-0">{f.key}</span>
                     </div>
                     <button
                       onClick={(e) => { e.stopPropagation(); onRemove(f.id) }}
-                      className="text-zinc-400 hover:text-red-500 transition-colors p-1 rounded"
+                      className="text-zinc-400 hover:text-red-500 transition-colors p-0.5 rounded flex-shrink-0 ml-2"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={12} />
                     </button>
                   </div>
                 ))}
@@ -98,107 +227,6 @@ export default function FieldPanel({
         )}
       </div>
 
-      {/* Properties panel */}
-      {selected && (
-        <div className="px-5 py-3 border-b border-zinc-200">
-          <button
-            onClick={() => togglePanel('properties')}
-            className="w-full flex items-center justify-between  group cursor-pointer"
-          >
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider group-hover:text-zinc-800 transition-colors m-0">
-              Properties
-            </h3>
-            {expanded.properties ? <ChevronDown size={16} className="text-zinc-400 group-hover:text-zinc-600" /> : <ChevronRight size={16} className="text-zinc-400 group-hover:text-zinc-600" />}
-          </button>
-          {expanded.properties && (
-            <div className="space-y-4 mt-4">
-              {/* Read-only placeholder key display */}
-              <div>
-                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Placeholder
-                </label>
-                <div className="w-full border border-zinc-100 bg-zinc-50 rounded-lg px-3 h-10 text-sm text-zinc-500 font-mono flex items-center">
-                  {selected.key}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Font Size
-                </label>
-                <input
-                  type="number"
-                  value={selected.fontSize}
-                  min={8}
-                  max={120}
-                  onChange={(e) => onUpdate(selected.id, { fontSize: parseInt(e.target.value) || 24 })}
-                  className="w-full border border-zinc-200 rounded-lg px-3 h-10 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Color
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    value={selected.color}
-                    onChange={(e) => onUpdate(selected.id, { color: e.target.value })}
-                    className="w-10 h-10 rounded-lg border border-zinc-200 cursor-pointer"
-                  />
-                  <input
-                    type="text"
-                    value={selected.color}
-                    onChange={(e) => onUpdate(selected.id, { color: e.target.value })}
-                    className="flex-1 border border-zinc-200 rounded-lg px-3 h-10 text-sm text-zinc-900 font-mono outline-none focus:border-zinc-900 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Weight
-                </label>
-                <div className="flex gap-2">
-                  {['normal', 'bold'].map((w) => (
-                    <button
-                      key={w}
-                      onClick={() => onUpdate(selected.id, { fontWeight: w })}
-                      className={`flex-1 py-2 rounded-lg text-sm border transition-colors capitalize ${selected.fontWeight === w
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50'
-                        }`}
-                    >
-                      {w}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-                  Alignment
-                </label>
-                <div className="flex gap-2">
-                  {['left', 'center', 'right'].map((a) => (
-                    <button
-                      key={a}
-                      onClick={() => onUpdate(selected.id, { align: a })}
-                      className={`flex-1 py-2 rounded-lg text-sm border transition-colors capitalize ${selected.align === a
-                        ? 'bg-zinc-900 text-white border-zinc-900'
-                        : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50'
-                        }`}
-                    >
-                      {a}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </aside>
   )
 }

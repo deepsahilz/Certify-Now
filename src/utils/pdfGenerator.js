@@ -83,10 +83,30 @@ export async function generateAndDownloadCertificate(doc) {
 
   const fields = doc.docTemplate.designTemplate.fields || []
 
-  // 4. Embed Open Sans font (regular + bold)
-  const fontUrl = `${window.location.origin}/fonts/OpenSans.ttf`
-  const fontBytes = await fetch(fontUrl).then(r => r.arrayBuffer())
-  const openSansFont = await pdfDoc.embedFont(fontBytes, { subset: true })
+  // 4. Load all required fonts dynamically based on field usage
+  const fontUrls = {
+    'OpenSans': '/fonts/OpenSans.ttf',
+    'OpenSans-Bold': '/fonts/OpenSans.ttf', // We only have regular, fallback to it
+    'Sohne': '/fonts/TestSohneBreit-Regular.otf',
+    'Sohne-Bold': '/fonts/TestSohneBreit-Black.otf'
+  }
+
+  const embeddedFonts = {}
+  for (const field of fields) {
+    const family = field.fontFamily || 'OpenSans'
+    const isBold = field.fontWeight === 'bold'
+    let fontKey = family
+    if (isBold) fontKey = `${family}-Bold`
+    
+    // Fallback if not found
+    if (!fontUrls[fontKey]) fontKey = 'OpenSans'
+
+    if (!embeddedFonts[fontKey]) {
+      const url = fontUrls[fontKey]
+      const fontBytes = await fetch(`${window.location.origin}${url}`).then(r => r.arrayBuffer())
+      embeddedFonts[fontKey] = await pdfDoc.embedFont(fontBytes, { subset: true })
+    }
+  }
 
   for (const field of fields) {
     let textToDraw = field.key
@@ -96,8 +116,14 @@ export async function generateAndDownloadCertificate(doc) {
       textToDraw = doc.values?.[field.key] || field.key
     }
 
-    // Use the embedded Open Sans font for all fields
-    const fontToUse = openSansFont
+    // Determine which embedded font to use
+    const family = field.fontFamily || 'OpenSans'
+    const isBold = field.fontWeight === 'bold'
+    let fontKey = family
+    if (isBold) fontKey = `${family}-Bold`
+    if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
+    
+    const fontToUse = embeddedFonts[fontKey]
 
     // Fabric.js v6+ saves obj.left/top as CENTER of object (not top-left).
     // Convert to top-left corner before mapping to PDF coordinates.

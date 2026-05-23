@@ -7,7 +7,7 @@ import Image from 'next/image'
 import api from '@/lib/axios'
 import { formatRelativeTime } from '@/utils/helpers/date'
 
-export default function TemplateCard({ template, onDelete }) {
+export default function TemplateCard({ template, onDelete, onEdit }) {
   const router = useRouter()
   const [deleting, setDeleting] = useState(false)
 
@@ -32,7 +32,7 @@ export default function TemplateCard({ template, onDelete }) {
     >
       {/* Preview area — entire area is clickable, no redundant hover label */}
       <button
-        onClick={() => router.push(`/design-templates/${template.id}/edit`)}
+        onClick={() => onEdit(template)}
         className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-t-2xl"
         aria-label={`Open ${template.name}`}
       >

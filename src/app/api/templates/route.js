@@ -24,11 +24,25 @@ export async function GET() {
       height: true,
       createdAt: true,
       updatedAt: true,
+      docTemplates: {
+        select: {
+          _count: {
+            select: { issuedDocs: true }
+          }
+        }
+      }
     }
   })
 
   const withUrls = templates.map((t) => ({
-    ...t,
+    id: t.id,
+    name: t.name,
+    previewPath: t.previewPath,
+    width: t.width,
+    height: t.height,
+    createdAt: t.createdAt,
+    updatedAt: t.updatedAt,
+    hasIssuedDocs: t.docTemplates.some(dt => dt._count.issuedDocs > 0),
     previewUrl: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${t.previewPath}`,
   }))
 

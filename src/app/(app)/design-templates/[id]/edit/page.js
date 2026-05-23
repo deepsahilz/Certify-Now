@@ -68,6 +68,7 @@ export default function EditTemplatePage() {
       existingFields={Array.isArray(template.fields) ? template.fields : []}
       savedWidth={template.width}
       savedHeight={template.height}
+      hasIssuedDocs={template.hasIssuedDocs}
     />
   )
 }

@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Save, Loader2, ChevronLeft } from 'lucide-react'
+import { Save, Loader2, ChevronLeft, Undo2, Redo2, AlertTriangle } from 'lucide-react'
 import api from '@/lib/axios'
 import FieldPanel from './FieldPanel'
+import PropertiesToolbar from './PropertiesToolbar'
+import useTemplateCanvas from './hooks/useTemplateCanvas'
 
 const DEFAULT_PLACEHOLDERS = [
   { label: 'Recipient Name', key: '[name]' },
@@ -12,135 +14,131 @@ const DEFAULT_PLACEHOLDERS = [
   { label: 'Certificate ID', key: '[id]' },
 ]
 
-export default function TemplateEditor({ templateId, templateName, assetPath, existingFields = [], savedWidth, savedHeight }) {
+export default function TemplateEditor({ templateId, templateName, assetPath, existingFields = [], savedWidth, savedHeight, hasIssuedDocs }) {
   const router = useRouter()
-  const canvasRef = useRef(null)
-  const fabricRef = useRef(null)
   const [fields, setFields] = useState(existingFields)
   const [selectedField, setSelectedField] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [canvasReady, setCanvasReady] = useState(false)
-  const [canvasDims, setCanvasDims] = useState({ width: 0, height: 0 })
-  const [initError, setInitError] = useState('')
 
-  useEffect(() => {
-    let cancelled = false
+  // Undo / Redo History State
+  const [past, setPast] = useState([])
+  const [future, setFuture] = useState([])
 
-    async function initCanvas() {
-      const [{ Canvas, Image: FabricImage }, pdfjsLib] = await Promise.all([
-        import('fabric'),
-        import('pdfjs-dist'),
-      ])
-
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
-
-      const sigRes = await api.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
-      const { url } = sigRes.data
-
-      const pdfDoc = await pdfjsLib.getDocument(url).promise
-      const page = await pdfDoc.getPage(1)
-
-      const headerHeight = 100
-      const padding = 100
-      const sidePanelWidth = 350
-
-      const availableWidth = window.innerWidth - 256 - sidePanelWidth - padding
-      const availableHeight = window.innerHeight - headerHeight - padding
-
-      const baseViewport = page.getViewport({ scale: 1 })
-      const scaleX = availableWidth / baseViewport.width
-      const scaleY = availableHeight / baseViewport.height
-      const fittingScale = Math.min(scaleX, scaleY, 1.5)
-
-      const viewport = page.getViewport({ scale: fittingScale })
-      const renderMultiplier = 2.5
-      const highResViewport = page.getViewport({ scale: fittingScale * renderMultiplier })
-
-      const offscreen = document.createElement('canvas')
-      offscreen.width = highResViewport.width
-      offscreen.height = highResViewport.height
-
-      const context = offscreen.getContext('2d')
-      context.imageSmoothingEnabled = true
-      context.imageSmoothingQuality = 'high'
-
-      await page.render({
-        canvasContext: context,
-        viewport: highResViewport,
-      }).promise
-
-      if (cancelled) return
-
-      const w = viewport.width
-      const h = viewport.height
-      setCanvasDims({ width: w, height: h })
-
-      const fc = new Canvas(canvasRef.current, { width: w, height: h, selection: true })
-      fabricRef.current = fc
-
-      const bgImage = await FabricImage.fromURL(offscreen.toDataURL())
-      bgImage.set({ selectable: false, evented: false, originX: 'left', originY: 'top', left: 0, top: 0 })
-      bgImage.scaleToWidth(w)
-      bgImage.scaleToHeight(h)
-      fc.backgroundImage = bgImage
-      fc.renderAll()
-
-      if (existingFields.length > 0) {
-        const { Textbox } = await import('fabric')
-        const scaleFactor = savedWidth ? w / savedWidth : 1
-
-        existingFields.forEach((field) => {
-          const text = new Textbox(field.key, {
-            left: field.x * scaleFactor,
-            top: field.y * scaleFactor,
-            fontSize: (field.fontSize ?? 24) * scaleFactor,
-            fontFamily: field.fontFamily ?? 'OpenSans',
-            fill: field.color ?? '#111827',
-            fontWeight: field.fontWeight ?? 'normal',
-            textAlign: field.align ?? 'left',
-            width: (field.width ?? 300) * scaleFactor,
-            data: { fieldId: field.id },
-            // Lock text content — only position/style is editable
-            editable: false,
-            lockUniScaling: true,
-          })
-          fc.add(text)
-        })
-        fc.renderAll()
+  const saveStateToHistory = useCallback((fieldsOverride) => {
+    if (!fabricRef.current) return
+    setPast(prev => {
+      const newState = fieldsOverride || fields
+      // Prevent identical consecutive snapshots
+      if (prev.length > 0 && JSON.stringify(prev[prev.length - 1]) === JSON.stringify(newState)) {
+        return prev
       }
 
-      fc.on('selection:created', (e) => {
-        const obj = e.selected?.[0]
-        if (obj?.data?.fieldId) setSelectedField(obj.data.fieldId)
-      })
-      fc.on('selection:cleared', () => setSelectedField(null))
+      const newPast = [...prev, newState]
+      if (newPast.length > 50) newPast.shift()
+      return newPast
+    })
+    setFuture([])
+  }, [fields])
 
-      if (!cancelled) setCanvasReady(true)
-    }
+  const syncFieldsFromCanvas = useCallback(() => {
+    if (!fabricRef.current) return
+    setFields((prev) => prev.map((field) => {
+      const obj = fabricRef.current.getObjects().find((o) => o.data?.fieldId === field.id)
+      if (!obj) return field
+      return {
+        ...field,
+        x: Math.round(obj.left),
+        y: Math.round(obj.top),
+        width: Math.round(obj.width * (obj.scaleX ?? 1)),
+        fontSize: obj.fontSize ?? field.fontSize,
+      }
+    }))
+  }, [])
 
-    initCanvas().catch((err) => {
-      if (!cancelled) {
-        console.error('Canvas init failed:', err)
-        setInitError('Failed to load template. Please refresh and try again.')
+  const { canvasRef, fabricRef, canvasReady, canvasDims, initError } = useTemplateCanvas({
+    assetPath,
+    existingFields,
+    savedWidth,
+    setSelectedField,
+    onBeforeTransform: () => saveStateToHistory(),
+    onObjectModified: () => syncFieldsFromCanvas()
+  })
+
+  const syncCanvasToFields = useCallback(async (targetFields) => {
+    if (!fabricRef.current) return
+
+    const existingObjects = fabricRef.current.getObjects()
+
+    // 1. Remove objects that don't exist in targetFields (ignore background)
+    existingObjects.forEach(obj => {
+      if (obj.data?.fieldId && !targetFields.find(f => f.id === obj.data.fieldId)) {
+        fabricRef.current.remove(obj)
       }
     })
 
-    return () => {
-      cancelled = true
-      if (fabricRef.current) {
-        fabricRef.current.dispose()
-        fabricRef.current = null
+    // 2. Update existing and Add missing
+    const { Textbox } = await import('fabric')
+    targetFields.forEach((field) => {
+      const obj = existingObjects.find(o => o.data?.fieldId === field.id)
+      if (obj) {
+        obj.set({
+          left: field.x, top: field.y, width: field.width, fontSize: field.fontSize,
+          fontFamily: field.fontFamily || 'OpenSans', fill: field.color || '#111827',
+          fontWeight: field.fontWeight || 'normal', textAlign: field.align || 'center',
+          scaleX: 1, scaleY: 1
+        })
+      } else {
+        const text = new Textbox(field.key, {
+          left: field.x, top: field.y, width: field.width, fontSize: field.fontSize,
+          fontFamily: field.fontFamily || 'OpenSans', fill: field.color || '#111827',
+          fontWeight: field.fontWeight || 'normal', textAlign: field.align || 'center',
+          data: { fieldId: field.id },
+          editable: false, lockUniScaling: true, cornerSize: 7,
+          cornerColor: '#7c3aed', borderColor: '#7c3aed', cornerStrokeColor: '#7c3aed',
+          transparentCorners: false,
+        })
+        text.setControlsVisibility({ tl: false, tr: false, bl: false, br: false, mt: true, mb: true, ml: true, mr: true, mtr: false })
+        fabricRef.current.add(text)
       }
-    }
-  }, [assetPath, existingFields, savedWidth])
+    })
+    fabricRef.current.renderAll()
+  }, [])
+
+  const undo = useCallback(async () => {
+    if (past.length === 0 || !fabricRef.current) return
+    const previousStateFields = past[past.length - 1]
+
+    setFuture(prev => [fields, ...prev])
+    setPast(prev => prev.slice(0, prev.length - 1))
+
+    setFields(previousStateFields)
+    await syncCanvasToFields(previousStateFields)
+
+    const activeObj = fabricRef.current.getActiveObject()
+    setSelectedField(activeObj?.data?.fieldId || null)
+  }, [past, fields, syncCanvasToFields])
+
+  const redo = useCallback(async () => {
+    if (future.length === 0 || !fabricRef.current) return
+    const nextStateFields = future[0]
+
+    setPast(prev => [...prev, fields])
+    setFuture(prev => prev.slice(1))
+
+    setFields(nextStateFields)
+    await syncCanvasToFields(nextStateFields)
+
+    const activeObj = fabricRef.current.getActiveObject()
+    setSelectedField(activeObj?.data?.fieldId || null)
+  }, [future, fields, syncCanvasToFields])
 
   const addField = useCallback(async (placeholder) => {
     if (!fabricRef.current) return
-    const { Textbox } = await import('fabric')
+    saveStateToHistory() // Capture state BEFORE adding
 
+    const { Textbox } = await import('fabric')
     const fieldId = crypto.randomUUID()
-    // Offset each new field slightly so stacked fields are visible
     const existingCount = fabricRef.current.getObjects().length
     const offset = existingCount * 20
     const newField = {
@@ -156,9 +154,18 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
       fill: newField.color, fontWeight: newField.fontWeight,
       textAlign: newField.align, width: newField.width,
       data: { fieldId },
-      // Lock text content — only position/style is editable
       editable: false,
       lockUniScaling: true,
+      cornerSize: 7,
+      cornerColor: '#7c3aed',
+      borderColor: '#7c3aed',
+      cornerStrokeColor: '#7c3aed',
+      transparentCorners: false,
+    })
+
+    text.setControlsVisibility({
+      tl: false, tr: false, bl: false, br: false,
+      mt: true, mb: true, ml: true, mr: true, mtr: false
     })
 
     fabricRef.current.add(text)
@@ -166,28 +173,32 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     fabricRef.current.renderAll()
     setFields((prev) => [...prev, newField])
     setSelectedField(fieldId)
-  }, [])
+  }, [saveStateToHistory])
 
-  const updateField = useCallback((fieldId, updates) => {
+  const updateField = useCallback((fieldId, updates, skipHistory = false) => {
+    if (!skipHistory) saveStateToHistory() // Capture state BEFORE updating
+
     setFields((prev) => prev.map((f) => f.id === fieldId ? { ...f, ...updates } : f))
     if (!fabricRef.current) return
     const obj = fabricRef.current.getObjects().find((o) => o.data?.fieldId === fieldId)
     if (!obj) return
-    // Text (key) is intentionally not updatable — it's a locked placeholder
     if (updates.fontSize !== undefined) obj.set('fontSize', updates.fontSize)
+    if (updates.fontFamily !== undefined) obj.set('fontFamily', updates.fontFamily)
     if (updates.color !== undefined) obj.set('fill', updates.color)
     if (updates.fontWeight !== undefined) obj.set('fontWeight', updates.fontWeight)
     if (updates.align !== undefined) obj.set('textAlign', updates.align)
     fabricRef.current.renderAll()
-  }, [])
+  }, [saveStateToHistory])
 
   const removeField = useCallback((fieldId) => {
+    saveStateToHistory() // Capture state BEFORE removing
+
     if (!fabricRef.current) return
     const obj = fabricRef.current.getObjects().find((o) => o.data?.fieldId === fieldId)
     if (obj) { fabricRef.current.remove(obj); fabricRef.current.renderAll() }
     setFields((prev) => prev.filter((f) => f.id !== fieldId))
     if (selectedField === fieldId) setSelectedField(null)
-  }, [selectedField])
+  }, [selectedField, saveStateToHistory])
 
   const save = useCallback(async () => {
     if (!fabricRef.current || !canvasReady) return
@@ -207,7 +218,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         }
       })
 
-      // ✅ Fixed: convert dataURL to blob directly — no network request needed
+      // Convert dataURL to blob directly — no network request needed
       const previewDataUrl = fabricRef.current.toDataURL({ format: 'png', multiplier: 2 })
       const base64 = previewDataUrl.split(',')[1]
       const binary = atob(base64)
@@ -253,10 +264,37 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     )
   }
 
+  // Keyboard shortcuts for Undo / Redo
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Don't trigger if typing inside an input field
+      if (e.target.tagName.toLowerCase() === 'input' || e.target.tagName.toLowerCase() === 'textarea') {
+        return
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (e.shiftKey) {
+          redo()
+        } else {
+          undo()
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        redo()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [undo, redo])
+
+  const selectedFieldData = fields.find(f => f.id === selectedField)
+
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-100">
+    <div className="flex flex-col w-full h-screen overflow-hidden bg-zinc-100">
       {/* Top bar */}
-      <div className="absolute top-0 left-64 right-0 z-20 bg-white border-b border-zinc-200 px-6 py-3 flex items-center justify-between">
+      <div className=" top-0 left-64 right-0 z-20 bg-white border-b border-zinc-200 px-6 py-1.5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
             onClick={() => router.push('/design-templates')}
@@ -267,11 +305,31 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
           <h1 className="text-base font-bold text-zinc-900">{templateName}</h1>
         </div>
         <div className="flex items-center gap-3">
+          {/* Undo/Redo Controls */}
+          <div className="flex items-center border-r border-zinc-200 pr-3 mr-1 gap-1">
+            <button
+              onClick={undo}
+              disabled={past.length === 0}
+              className={`p-1.5 rounded-md transition-colors ${past.length === 0 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'}`}
+              title="Undo"
+            >
+              <Undo2 size={18} />
+            </button>
+            <button
+              onClick={redo}
+              disabled={future.length === 0}
+              className={`p-1.5 rounded-md transition-colors ${future.length === 0 ? 'text-zinc-300 cursor-not-allowed' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'}`}
+              title="Redo"
+            >
+              <Redo2 size={18} />
+            </button>
+          </div>
+
           {saveError && <span className="text-xs text-red-600 font-medium">{saveError}</span>}
           <button
             onClick={save}
             disabled={saving || !canvasReady}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all disabled:opacity-50"
+            className="flex items-center gap-2 bg-brand-600 cursor-pointer text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all disabled:opacity-50"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
             {saving ? 'Saving…' : 'Save Template'}
@@ -279,34 +337,55 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         </div>
       </div>
 
-      {/* Canvas area */}
-      <div className="flex-1 pt-20 overflow-auto flex items-start justify-center p-12 bg-zinc-100">
-        <div
-          className="shadow-2xl rounded-lg overflow-hidden bg-white relative transition-all duration-500"
-          style={{ minWidth: canvasReady ? 'auto' : '800px', minHeight: canvasReady ? 'auto' : '560px' }}
-        >
-          {!canvasReady && (
-            <div className="absolute inset-0 bg-zinc-50 flex flex-col items-center justify-center gap-3 z-10">
-              <Loader2 size={32} className="animate-spin text-brand-600" />
-              <p className="text-base text-zinc-700 font-bold">Initializing Canvas…</p>
+      <div className='flex flex-1 overflow-hidden'>
+        {/* Center column: Toolbar + Canvas */}
+        <div className="flex-1  flex flex-col bg-zinc-100 relative">
+
+          {/* Properties Toolbar */}
+          <div className="h-11 bg-white border-b border-zinc-200 flex items-center px-6 shadow-sm z-10 flex-shrink-0 w-full">
+            <PropertiesToolbar selectedFieldData={selectedFieldData} updateField={updateField} onManualSnapshot={saveStateToHistory} />
+          </div>
+
+          {/* Canvas scroll area */}
+          <div
+            className="flex-1 overflow-auto flex items-start justify-center p-12 relative"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && fabricRef.current) {
+                fabricRef.current.discardActiveObject()
+                fabricRef.current.requestRenderAll()
+                setSelectedField(null)
+              }
+            }}
+          >
+            <div
+              className="shadow-2xl rounded-lg overflow-hidden bg-white relative transition-all duration-500"
+              style={{ minWidth: canvasReady ? 'auto' : '800px', minHeight: canvasReady ? 'auto' : '560px' }}
+            >
+              {!canvasReady && (
+                <div className="absolute inset-0 bg-zinc-50 flex flex-col items-center justify-center gap-3 z-10">
+                  <Loader2 size={32} className="animate-spin text-brand-600" />
+                  <p className="text-base text-zinc-700 font-bold">Initializing Canvas…</p>
+                </div>
+              )}
+              <div className={`overflow-hidden transition-opacity duration-500 ${canvasReady ? 'opacity-100' : 'opacity-0'}`}>
+                <canvas ref={canvasRef} />
+              </div>
             </div>
-          )}
-          <div className={`overflow-hidden transition-opacity duration-500 ${canvasReady ? 'opacity-100' : 'opacity-0'}`}>
-            <canvas ref={canvasRef} />
           </div>
         </div>
+
+        {/* Right panel */}
+        <FieldPanel
+          fields={fields}
+          selectedFieldId={selectedField}
+          defaultPlaceholders={DEFAULT_PLACEHOLDERS}
+          onAdd={addField}
+          onUpdate={updateField}
+          onRemove={removeField}
+          onSelect={setSelectedField}
+        />
       </div>
 
-      {/* Right panel */}
-      <FieldPanel
-        fields={fields}
-        selectedFieldId={selectedField}
-        defaultPlaceholders={DEFAULT_PLACEHOLDERS}
-        onAdd={addField}
-        onUpdate={updateField}
-        onRemove={removeField}
-        onSelect={setSelectedField}
-      />
     </div>
   )
 }
