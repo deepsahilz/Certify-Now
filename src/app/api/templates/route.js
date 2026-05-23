@@ -15,7 +15,7 @@ export async function GET() {
 
   const templates = await prisma.designTemplate.findMany({
     where: { ownerId: user.id },
-    orderBy: { createdAt: 'desc' },
+    orderBy: { updatedAt: 'desc' },
     select: {
       id: true,
       name: true,
@@ -23,6 +23,7 @@ export async function GET() {
       width: true,
       height: true,
       createdAt: true,
+      updatedAt: true,
     }
   })
 

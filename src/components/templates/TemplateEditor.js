@@ -95,7 +95,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
             left: field.x * scaleFactor,
             top: field.y * scaleFactor,
             fontSize: (field.fontSize ?? 24) * scaleFactor,
-            fontFamily: field.fontFamily ?? 'OpenAISans',
+            fontFamily: field.fontFamily ?? 'OpenSans',
             fill: field.color ?? '#111827',
             fontWeight: field.fontWeight ?? 'normal',
             textAlign: field.align ?? 'left',
@@ -146,7 +146,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     const newField = {
       id: fieldId, label: placeholder.label, key: placeholder.key,
       x: 60 + offset, y: 60 + offset, width: 320, fontSize: 24,
-      fontFamily: 'OpenAISans', fontWeight: 'normal',
+      fontFamily: 'OpenSans', fontWeight: 'normal',
       color: '#111827', align: 'center',
     }
 

@@ -91,6 +91,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'OpenSans';
+  src: url('/fonts/OpenSans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   --color-primary-50: #f9fafb;
   --color-primary-100: #f3f4f6;
@@ -121,6 +129,7 @@
   --font-display: 'Sohne', 'Rational', sans-serif;
   --font-mono: 'Mono', monospace;
   --font-satoshi: 'Satoshi', sans-serif;
+  --font-opensans: 'OpenSans', 'Open Sans', sans-serif;
 
   /* Brand Colors */
   --color-brand-50: #f5f3ff;

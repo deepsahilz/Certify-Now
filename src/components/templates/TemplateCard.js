@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, Trash2, MoreHorizontal } from 'lucide-react'
+import { Trash2, ImageOff } from 'lucide-react'
 import Image from 'next/image'
 import api from '@/lib/axios'
+import { formatRelativeTime } from '@/utils/helpers/date'
 
 export default function TemplateCard({ template, onDelete }) {
   const router = useRouter()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   async function handleDelete() {
@@ -23,70 +23,64 @@ export default function TemplateCard({ template, onDelete }) {
     }
   }
 
-  return (
-    <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm  group hover:shadow-md transition-shadow">
-      {/* Preview image */}
-      <div
-        className="relative bg-zinc-50 cursor-pointer overflow-hidden h-46 flex items-center justify-center"
-        onClick={() => router.push(`/design-templates/${template.id}/edit`)}
-      >
-        {template.previewUrl ? (
-          <Image
-            src={template.previewUrl}
-            alt={template.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 33vw"
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-zinc-400 text-xs">
-            No preview
-          </div>
-        )}
+  const relativeTime = formatRelativeTime(template.updatedAt || template.createdAt)
 
-        {/* Hover overlay */}
-        <div className="absolute inset-0 bg-zinc-900/0 group-hover:bg-zinc-900/10 transition-colors flex items-center justify-center">
-          <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-zinc-900 text-xs font-bold px-4 py-2 rounded-full shadow">
-            Edit Template
-          </span>
+  return (
+    <div
+      className="group relative bg-white rounded-2xl  overflow-visible shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.1)] hover:-translate-y-0.5 transition-all duration-200"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+    >
+      {/* Preview area — entire area is clickable, no redundant hover label */}
+      <button
+        onClick={() => router.push(`/design-templates/${template.id}/edit`)}
+        className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-t-2xl"
+        aria-label={`Open ${template.name}`}
+      >
+        {/* bg-zinc-100 gives the grey mat; p-3 insets the image */}
+        <div className="relative bg-zinc-200 rounded-t-2xl overflow-hidden aspect-video border-b border-zinc-100 p-3">
+          {template.previewUrl ? (
+            <div className="relative w-full h-full  rounded-lg overflow-hidden ">
+              <Image
+                src={template.previewUrl}
+                alt={template.name}
+                fill
+                className="object-contain"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full gap-2 text-zinc-300">
+              <ImageOff size={28} strokeWidth={1.5} />
+              <span className="text-xs text-zinc-400">No preview</span>
+            </div>
+          )}
+
+          {/* Subtle hover tint — no label */}
+          {/* <div className="absolute inset-0 bg-black/0 group-hover:bg-black/8 transition-colors duration-200 rounded-t-2xl" /> */}
         </div>
-      </div>
+      </button>
 
       {/* Footer */}
-      <div className="px-4 py-3 flex items-center justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-zinc-900 truncate">{template.name}</p>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {new Date(template.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+      <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13.5px] font-semibold text-zinc-900 truncate leading-snug">
+            {template.name}
+          </p>
+          <p className="text-[11.5px] text-zinc-400 mt-0.5 font-medium">
+            Edited {relativeTime}
           </p>
         </div>
 
-        {/* Actions */}
-        <div className="relative flex-shrink-0 ml-3">
+        {/* Actions — delete directly */}
+        <div className="relative flex-shrink-0">
           <button
-            onClick={() => setMenuOpen((v) => !v)}
-            onBlur={() => setTimeout(() => setMenuOpen(false), 150)}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+            aria-label="Delete template"
           >
-            <MoreHorizontal size={16} />
+            <Trash2 size={15} />
           </button>
-          {menuOpen && (
-            <div className="absolute right-0 bottom-full mb-1 bg-white border border-zinc-200 rounded-xl shadow-lg z-10 w-36 py-1 overflow-hidden">
-              <button
-                onClick={(e) => { e.stopPropagation(); setMenuOpen(false); router.push(`/design-templates/${template.id}/edit`) }}
-                className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 transition-colors"
-              >
-                <Pencil size={13} /> Edit
-              </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); setMenuOpen(false); handleDelete() }}
-                disabled={deleting}
-                className="flex items-center gap-2.5 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
-              >
-                <Trash2 size={13} /> {deleting ? 'Deleting…' : 'Delete'}
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

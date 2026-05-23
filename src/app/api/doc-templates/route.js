@@ -15,13 +15,14 @@ export async function GET() {
 
   const docTemplates = await prisma.docTemplate.findMany({
     where: { ownerId: user.id },
-    orderBy: { createdAt: 'desc' },
+    orderBy: { updatedAt: 'desc' },
     select: {
       id: true,
       name: true,
       description: true,
       emailTemplateId: true,
       createdAt: true,
+      updatedAt: true,
       designTemplate: {
         select: {
           id: true,

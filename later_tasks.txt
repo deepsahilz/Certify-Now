@@ -1,0 +1,1 @@
+pdf restrictions: only 1 page, and if the previous preview image deleted from bucket
