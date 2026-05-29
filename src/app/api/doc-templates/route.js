@@ -32,6 +32,12 @@ export async function GET() {
           name: true,
           previewPath: true,
         }
+      },
+      emailTemplate: {
+        select: {
+          id: true,
+          name: true,
+        }
       }
     }
   })
@@ -60,7 +66,7 @@ export async function POST(request) {
   }
 
   const body = await request.json()
-  const { name, description, designTemplateId } = body
+  const { name, description, designTemplateId, emailTemplateId } = body
 
   if (!name || !name.trim()) {
     return NextResponse.json({ error: 'Event name is required' }, { status: 400 })
@@ -72,11 +78,14 @@ export async function POST(request) {
       description: description?.trim() || null,
       ownerId: user.id,
       designTemplateId: designTemplateId || null,
-      emailTemplateId: null,
+      emailTemplateId: emailTemplateId || null,
     },
     include: {
       designTemplate: {
         select: { id: true, name: true, previewPath: true }
+      },
+      emailTemplate: {
+        select: { id: true, name: true }
       }
     }
   })

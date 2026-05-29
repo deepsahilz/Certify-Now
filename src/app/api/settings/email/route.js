@@ -52,8 +52,16 @@ export async function PUT(request) {
     await transporter.verify()
   } catch (error) {
     console.error('SMTP Verification failed:', error)
+    let friendlyError = error.message || 'Could not connect to SMTP server.'
+    
+    if (friendlyError.includes('535') || friendlyError.toLowerCase().includes('authentication failed')) {
+      friendlyError = "Invalid login credentials. Please double-check your username and password. Note: If you are using Zoho, Gmail, or Outlook with 2FA active, you must generate and use an App-Specific Password."
+    } else if (friendlyError.includes('553') || friendlyError.toLowerCase().includes('sender is not allowed to relay')) {
+      friendlyError = "The sender address is not allowed. Make sure the username matches your email provider's sender identity."
+    }
+    
     return NextResponse.json({ 
-      error: `Verification failed: ${error.message || 'Could not connect to SMTP server.'}` 
+      error: `Verification failed: ${friendlyError}` 
     }, { status: 400 })
   }
 

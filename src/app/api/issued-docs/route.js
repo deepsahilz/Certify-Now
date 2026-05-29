@@ -82,9 +82,13 @@ export async function POST(request) {
     ownerId: user.id
   }))
 
-  const result = await prisma.issuedDoc.createMany({
-    data
-  })
+  const createdDocs = await prisma.$transaction(
+    data.map((item) => prisma.issuedDoc.create({ data: item }))
+  )
 
-  return NextResponse.json({ success: true, count: result.count }, { status: 201 })
+  return NextResponse.json({ 
+    success: true, 
+    count: createdDocs.length, 
+    docs: createdDocs.map(d => ({ id: d.id, recipientEmail: d.recipientEmail, recipientName: d.recipientName }))
+  }, { status: 201 })
 }

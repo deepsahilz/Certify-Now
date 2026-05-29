@@ -120,7 +120,8 @@ function NewIssueDocsPageContent() {
     let hasError = false
     const validated = recipients.map((r) => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      const emailInvalid = !r.email.trim() || !emailRegex.test(r.email.trim())
+      const emailTrimmed = r.email.trim()
+      const emailInvalid = emailTrimmed !== '' && !emailRegex.test(emailTrimmed)
       const nameInvalid = !r.name.trim()
 
       if (emailInvalid || nameInvalid) hasError = true
@@ -196,8 +197,8 @@ function NewIssueDocsPageContent() {
   }
 
   // Issue Certificates API submit
-  async function handleIssueSubmit() {
-    setSaving(true)
+  async function handleIssueSubmit(shouldEmail) {
+    setSaving(shouldEmail ? 'email' : 'generate')
     setSubmitError(null)
 
     // Map recipient structures to API schema
@@ -216,10 +217,33 @@ function NewIssueDocsPageContent() {
     })
 
     try {
-      await api.post('/api/issued-docs', {
+      const res = await api.post('/api/issued-docs', {
         docTemplateId: docTemplateId || selectedDocId,
         recipients: formattedRecipients
       })
+
+      if (shouldEmail) {
+        const createdDocs = res.data.docs || []
+        // Send email only to recipients with non-empty emails
+        const sendPromises = createdDocs
+          .filter(d => d.recipientEmail && d.recipientEmail.trim() !== '')
+          .map(d => api.post('/api/issued-docs/send', { issuedDocId: d.id }))
+        
+        if (sendPromises.length > 0) {
+          const results = await Promise.allSettled(sendPromises)
+          const failures = results.filter(r => r.status === 'rejected')
+          if (failures.length > 0) {
+            const errorMsgs = new Set()
+            failures.forEach((f) => {
+              const msg = f.reason?.response?.data?.error ?? f.reason?.message ?? 'Unknown email dispatch error'
+              errorMsgs.add(msg)
+            })
+            const errorList = Array.from(errorMsgs).join('\n• ')
+            alert(`Failed to send emails:\n• ${errorList}\n\nYou can review or retry them from the dashboard.`)
+          }
+        }
+      }
+
       router.push('/issued-docs')
     } catch (err) {
       setSubmitError(err?.response?.data?.error ?? 'Failed to issue certificates. Please try again.')

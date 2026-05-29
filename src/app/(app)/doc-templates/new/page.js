@@ -13,22 +13,36 @@ export default function NewDocTemplatePage() {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [selectedDesignId, setSelectedDesignId] = useState(null)
+  const [selectedEmailId, setSelectedEmailId] = useState('default')
 
   // Design template picker state
   const [designTemplates, setDesignTemplates] = useState([])
   const [loadingDesigns, setLoadingDesigns] = useState(true)
+
+  // Email template picker state
+  const [emailTemplates, setEmailTemplates] = useState([])
+  const [loadingEmails, setLoadingEmails] = useState(true)
 
   // Submit state
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
   useEffect(() => {
+    // 1. Fetch design templates
     api.get('/api/templates')
       .then((res) => {
         setDesignTemplates(Array.isArray(res.data) ? res.data : [])
         setLoadingDesigns(false)
       })
       .catch(() => setLoadingDesigns(false))
+
+    // 2. Fetch email templates
+    api.get('/api/email-templates')
+      .then((res) => {
+        setEmailTemplates(Array.isArray(res.data) ? res.data : [])
+        setLoadingEmails(false)
+      })
+      .catch(() => setLoadingEmails(false))
   }, [])
 
   async function handleSubmit(e) {
@@ -46,6 +60,7 @@ export default function NewDocTemplatePage() {
         name: name.trim(),
         description: description.trim() || null,
         designTemplateId: selectedDesignId,
+        emailTemplateId: selectedEmailId === 'default' ? null : selectedEmailId,
       })
       router.push('/doc-templates')
     } catch (err) {
@@ -196,16 +211,58 @@ export default function NewDocTemplatePage() {
           )}
         </section>
 
-        {/* ── Email Template (stubbed) ── */}
-        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm">
-          <h3 className="text-sm font-semibold text-zinc-900 mb-3">Email Template</h3>
-          <div className="flex items-center gap-3 bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3 opacity-70 cursor-not-allowed">
-            <Mail size={16} className="text-zinc-400 flex-shrink-0" />
-            <div>
-              <p className="text-sm font-medium text-zinc-700">Default System Email</p>
-              <p className="text-xs text-zinc-500 mt-0.5">Custom email templates coming soon.</p>
-            </div>
+        {/* ── Email Template Picker ── */}
+        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-zinc-900">Email Template</h3>
+            <p className="text-xs text-zinc-500 mt-0.5">Select the email layout that will be sent with this certificate.</p>
           </div>
+
+          {loadingEmails ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
+              <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
+              <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {emailTemplates.map((et) => {
+                const isSelected = selectedEmailId === et.id
+                
+                return (
+                  <button
+                    key={et.id}
+                    type="button"
+                    onClick={() => setSelectedEmailId(et.id)}
+                    className={`relative rounded-xl border-2 p-4 text-left transition-all flex items-start gap-3 group cursor-pointer
+                      ${isSelected
+                        ? 'border-brand-500 bg-brand-50/10 shadow-sm'
+                        : 'border-zinc-200 bg-white hover:border-zinc-300'
+                      }`}
+                  >
+                    <Mail 
+                      size={18} 
+                      className={`shrink-0 mt-0.5 ${isSelected ? 'text-brand-600' : 'text-zinc-400'}`} 
+                    />
+                    <div className="min-w-0 flex-1 pr-4">
+                      <p className="text-xs font-semibold text-zinc-900 truncate">
+                        {et.name}
+                      </p>
+                      <p className="text-[10px] text-zinc-500 truncate mt-1">
+                        Subject: {et.subject}
+                      </p>
+                    </div>
+
+                    {/* Checkmark badge */}
+                    {isSelected && (
+                      <div className="absolute top-3 right-3 w-4 h-4 bg-brand-600 rounded-full flex items-center justify-center">
+                        <Check size={9} strokeWidth={4.5} className="text-white" />
+                      </div>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </section>
 
         {/* ── Error + Submit ── */}

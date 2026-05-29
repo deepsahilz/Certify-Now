@@ -23,6 +23,9 @@ export async function GET(request, { params }) {
     include: {
       designTemplate: {
         select: { id: true, name: true, previewPath: true, fields: true, assetPath: true, width: true, height: true }
+      },
+      emailTemplate: {
+        select: { id: true, name: true, subject: true, body: true }
       }
     }
   })
@@ -51,7 +54,7 @@ export async function PATCH(request, { params }) {
 
   const { id } = await params
   const body = await request.json()
-  const { name, description, designTemplateId } = body
+  const { name, description, designTemplateId, emailTemplateId } = body
 
   const existing = await prisma.docTemplate.findFirst({ where: { id, ownerId: user.id } })
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -62,10 +65,14 @@ export async function PATCH(request, { params }) {
       ...(name !== undefined ? { name: name.trim() } : {}),
       ...(description !== undefined ? { description: description?.trim() || null } : {}),
       ...(designTemplateId !== undefined ? { designTemplateId: designTemplateId || null } : {}),
+      ...(emailTemplateId !== undefined ? { emailTemplateId: emailTemplateId || null } : {}),
     },
     include: {
       designTemplate: {
         select: { id: true, name: true, previewPath: true, fields: true, assetPath: true, width: true, height: true }
+      },
+      emailTemplate: {
+        select: { id: true, name: true }
       }
     }
   })

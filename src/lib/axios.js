@@ -38,7 +38,11 @@ axiosInstance.interceptors.response.use(
 
     // Only log in non-production environments
     if (process.env.NODE_ENV !== 'production') {
-      console.error(`Axios Error [${status ?? 'Network'}]:`, message);
+      if (status && status >= 400 && status < 500) {
+        console.warn(`Axios Warning [${status}]:`, message);
+      } else {
+        console.error(`Axios Error [${status ?? 'Network'}]:`, message);
+      }
     }
 
     // Hook into your error reporter in production (Sentry, Datadog, etc.)

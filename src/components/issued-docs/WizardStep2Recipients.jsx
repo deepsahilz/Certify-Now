@@ -36,7 +36,7 @@ export default function WizardStep2Recipients({
               <tr className="bg-zinc-50/70 border-b border-zinc-200 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                 <th className="py-4 px-5 w-12 text-center">#</th>
                 <th className="py-4 px-4 w-[25%]">Recipient Name <span className="text-red-500">*</span></th>
-                <th className="py-4 px-4 w-[30%]">Recipient Email <span className="text-red-500">*</span></th>
+                <th className="py-4 px-4 w-[30%]">Recipient Email <span className="text-zinc-400 font-normal lowercase">(optional)</span></th>
 
                 {/* Pre-generated custom field columns */}
                 {customKeys.map((key) => (

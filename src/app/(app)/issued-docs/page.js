@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { FileCheck, Plus, Search, Calendar, Sparkles, Download, Loader2 } from 'lucide-react'
+import { FileCheck, Plus, Search, Calendar, Sparkles, Download, Loader2, Mail, Check, AlertCircle } from 'lucide-react'
 import api from '@/lib/axios'
 import IssueDocsModal from '@/components/issued-docs/IssueDocsModal'
 import { generateAndDownloadCertificate } from '@/utils/pdfGenerator'
@@ -19,6 +19,12 @@ export default function IssuedDocsPage() {
   const [selectedDocId, setSelectedDocId] = useState('')
   const [loadingDocTemplates, setLoadingDocTemplates] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
+
+  // Send email and prompt states
+  const [sendingId, setSendingId] = useState(null)
+  const [promptDoc, setPromptDoc] = useState(null)
+  const [emailInput, setEmailInput] = useState('')
+  const [emailInputError, setEmailInputError] = useState(null)
 
   // Fetch doc templates when modal opens
   useEffect(() => {
@@ -67,6 +73,76 @@ export default function IssuedDocsPage() {
     } finally {
       setDownloadingId(null)
     }
+  }
+
+  async function handleSendEmail(docId, email = null) {
+    try {
+      setSendingId(docId)
+      const payload = { issuedDocId: docId }
+      if (email) {
+        payload.recipientEmail = email.trim()
+      }
+
+      await api.post('/api/issued-docs/send', payload)
+
+      // Update local state on success
+      setDocs((prev) =>
+        prev.map((d) => {
+          if (d.id !== docId) return d
+          return {
+            ...d,
+            status: 'SENT',
+            recipientEmail: email ? email.trim() : d.recipientEmail
+          }
+        })
+      )
+
+      setPromptDoc(null)
+      setEmailInput('')
+      setEmailInputError(null)
+    } catch (err) {
+      const errMsg = err?.response?.data?.error ?? err?.response?.data?.message ?? err?.message ?? 'Failed to send email. Please verify SMTP settings.'
+      alert(errMsg)
+
+      // Update local status to FAILED in the state
+      setDocs((prev) =>
+        prev.map((d) => {
+          if (d.id !== docId) return d
+          return {
+            ...d,
+            status: 'FAILED',
+            recipientEmail: email ? email.trim() : d.recipientEmail
+          }
+        })
+      )
+    } finally {
+      setSendingId(null)
+    }
+  }
+
+  function triggerSendFlow(doc) {
+    if (!doc.recipientEmail || doc.recipientEmail.trim() === '') {
+      setPromptDoc(doc)
+      setEmailInput('')
+      setEmailInputError(null)
+    } else {
+      handleSendEmail(doc.id)
+    }
+  }
+
+  function handlePromptSubmit(e) {
+    e.preventDefault()
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailInput.trim()) {
+      setEmailInputError('Email address is required')
+      return
+    }
+    if (!emailRegex.test(emailInput.trim())) {
+      setEmailInputError('Please enter a valid email address')
+      return
+    }
+    setEmailInputError(null)
+    handleSendEmail(promptDoc.id, emailInput)
   }
 
   return (
@@ -202,15 +278,17 @@ export default function IssuedDocsPage() {
 
                     {/* Status */}
                     <td className="py-4 px-6">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border
-                        ${doc.status === 'ISSUED'
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border
+                        ${doc.status === 'SENT'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                           : doc.status === 'FAILED'
                             ? 'bg-red-50 text-red-700 border-red-100'
-                            : 'bg-amber-50 text-amber-700 border-amber-100'
+                            : 'bg-blue-50 text-blue-700 border-blue-100'
                         }`}
                       >
+                        {doc.status === 'SENT' && <Check size={10} strokeWidth={3} />}
                         {doc.status === 'ISSUED' && <Sparkles size={10} />}
+                        {doc.status === 'FAILED' && <AlertCircle size={10} />}
                         {doc.status}
                       </span>
                     </td>
@@ -232,7 +310,7 @@ export default function IssuedDocsPage() {
                       <button
                         onClick={() => handleDownload(doc)}
                         disabled={downloadingId === doc.id}
-                        className="inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 disabled:opacity-50 py-1.5 px-3 rounded-full text-xs font-semibold transition-all border border-brand-100 hover:border-brand-200"
+                        className="inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 disabled:opacity-50 py-1.5 px-3 rounded-full text-xs font-semibold transition-all border border-brand-100 hover:border-brand-200 cursor-pointer"
                       >
                         {downloadingId === doc.id ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -241,6 +319,34 @@ export default function IssuedDocsPage() {
                         )}
                         Download
                       </button>
+
+                      {doc.status === 'SENT' ? (
+                        <button
+                          onClick={() => triggerSendFlow(doc)}
+                          disabled={sendingId === doc.id || downloadingId === doc.id}
+                          className="inline-flex items-center gap-1.5 bg-white hover:bg-zinc-50 text-zinc-600 disabled:opacity-50 py-1.5 px-3 rounded-full text-xs font-semibold transition-all border border-zinc-200 hover:border-zinc-300 ml-2 cursor-pointer"
+                        >
+                          {sendingId === doc.id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Mail size={13} className="text-zinc-400" />
+                          )}
+                          Resend
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => triggerSendFlow(doc)}
+                          disabled={sendingId === doc.id || downloadingId === doc.id}
+                          className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 disabled:opacity-50 py-1.5 px-3 rounded-full text-xs font-semibold transition-all border border-blue-100 hover:border-blue-200 ml-2 cursor-pointer"
+                        >
+                          {sendingId === doc.id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Mail size={13} className="text-blue-500" />
+                          )}
+                          Send Email
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -250,6 +356,75 @@ export default function IssuedDocsPage() {
         </div>
       )}
 
+      {/* Email Prompt Modal */}
+      {promptDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm transition-opacity" 
+            onClick={() => setPromptDoc(null)}
+          />
+          
+          {/* Modal Content Card */}
+          <div className="relative bg-white rounded-3xl border border-zinc-200 shadow-2xl p-6 w-full max-w-md mx-4 z-10 overflow-hidden transform transition-all">
+            <h3 className="text-xl font-bold text-zinc-900 mb-2">Send Certificate</h3>
+            <p className="text-sm text-zinc-500 mb-6 leading-relaxed">
+              Recipient <strong className="text-zinc-800">{promptDoc.recipientName}</strong> does not have an email address associated. Please enter one to send the certificate.
+            </p>
+            
+            <form onSubmit={handlePromptSubmit} className="space-y-5">
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wide mb-1.5">
+                  Recipient Email Address
+                </label>
+                <input
+                  type="email"
+                  disabled={sendingId === promptDoc.id}
+                  value={emailInput}
+                  onChange={(e) => {
+                    setEmailInput(e.target.value)
+                    if (emailInputError) setEmailInputError(null)
+                  }}
+                  placeholder="e.g. name@example.com"
+                  className={`input-default w-full ${emailInputError ? 'border-red-400 focus:border-red-500' : ''}`}
+                  autoFocus
+                />
+                {emailInputError && (
+                  <p className="text-xs text-red-500 font-semibold mt-1 px-1">{emailInputError}</p>
+                )}
+              </div>
+              
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={sendingId === promptDoc.id}
+                  onClick={() => setPromptDoc(null)}
+                  className="btn-secondary px-4 py-2 text-sm font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingId === promptDoc.id}
+                  className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-full px-5 py-2 text-sm font-semibold transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 cursor-pointer"
+                >
+                  {sendingId === promptDoc.id ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      <Mail size={14} />
+                      Send Certificate
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
