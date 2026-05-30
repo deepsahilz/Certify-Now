@@ -1,52 +1,114 @@
 import { createClient } from '@/utils/supabase/server'
-import { redirect } from 'next/navigation'
-import { logout } from '@/app/(auth)/actions'
+import prisma from '@/lib/prisma'
+import Link from 'next/link'
+import { Plus, Award, Library, Users, FileCheck } from 'lucide-react'
 
 export default async function DashboardPage() {
-  // const supabase = await createClient()
-  // await supabase.auth.getUser()
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  let templatesCount = 0
+  let issuedCount = 0
+  let activeRecipientsCount = 0
+
+  if (user) {
+    try {
+      templatesCount = await prisma.docTemplate.count({
+        where: { ownerId: user.id }
+      })
+      issuedCount = await prisma.issuedDoc.count({
+        where: { ownerId: user.id }
+      })
+      const activeRecipientsResult = await prisma.issuedDoc.groupBy({
+        by: ['recipientEmail'],
+        where: { ownerId: user.id },
+      })
+      activeRecipientsCount = activeRecipientsResult.length
+    } catch (err) {
+      console.error('Failed to load dashboard statistics:', err)
+    }
+  }
 
   return (
-    <div className="bg-zinc-100 min-h-screen">
-
-      <main className="p-10 max-w-7xl mx-auto">
-        <header className="mb-12 flex justify-between items-end">
-          <div>
-            <h2 className="text-4xl font-bold text-zinc-900">Overview</h2>
-            <p className="text-sm text-zinc-700 mt-2 font-medium">Manage and track your issued certificates.</p>
-          </div>
-          <button className="bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20">
+    <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
+        <div>
+          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Dashboard</h1>
+          <p className="text-xs text-zinc-500 font-medium">
+            Manage and track your issued certificates.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/doc-templates/new"
+            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer animate-in fade-in duration-200"
+          >
+            <Plus size={16} />
             Create Template
-          </button>
-        </header>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200">
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Total Templates</h3>
-            <p className="text-3xl font-bold text-zinc-900">0</p>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200">
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Issued Certificates</h3>
-            <p className="text-3xl font-bold text-zinc-900">0</p>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200">
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Active Recipients</h3>
-            <p className="text-3xl font-bold text-zinc-900">0</p>
-          </div>
+          </Link>
         </div>
+      </div>
 
-        <div className="bg-white rounded-2xl p-20 text-center border border-zinc-200 shadow-sm">
-          <div className="max-w-xs mx-auto">
-            <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6 text-zinc-400">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+      <main className="p-8 w-full max-w-7xl mx-auto flex-1 space-y-8 animate-in fade-in duration-200">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
+            <div>
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Total Templates</h3>
+              <p className="text-3xl font-bold text-zinc-900">{templatesCount}</p>
             </div>
-            <h4 className="text-base font-semibold text-zinc-900 mb-2">No certificates found</h4>
-            <p className="text-sm text-zinc-700 mb-8 font-medium">You haven't created any certificate templates yet. Start by designing your first one.</p>
-            <button className="border border-zinc-300 text-zinc-900 rounded-full px-6 py-2 text-sm font-bold hover:bg-zinc-50 transition-all">
-              Learn More
-            </button>
+            <div className="p-3.5 bg-indigo-50 rounded-xl text-indigo-600">
+              <Library size={24} />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
+            <div>
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Issued Certificates</h3>
+              <p className="text-3xl font-bold text-zinc-900">{issuedCount}</p>
+            </div>
+            <div className="p-3.5 bg-emerald-50 rounded-xl text-emerald-600">
+              <Award size={24} />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
+            <div>
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Active Recipients</h3>
+              <p className="text-3xl font-bold text-zinc-900">{activeRecipientsCount}</p>
+            </div>
+            <div className="p-3.5 bg-amber-50 rounded-xl text-amber-600">
+              <Users size={24} />
+            </div>
           </div>
         </div>
+
+        {issuedCount === 0 ? (
+          /* Empty State */
+          <div className="bg-white rounded-2xl p-24 text-center border border-zinc-200 shadow-sm">
+            <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-6">
+              <FileCheck size={24} className="text-brand-600" />
+            </div>
+            <h4 className="text-base font-semibold text-zinc-900 mb-2">No certificates issued yet</h4>
+            <p className="text-sm text-zinc-700 font-medium mb-8 max-w-xs mx-auto">
+              Ready to distribute certificates? Create templates and start issuing them to your recipients.
+            </p>
+            <Link
+              href="/issued-docs"
+              className="inline-flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 mx-auto cursor-pointer"
+            >
+              <Plus size={16} />
+              Issue Your First Certificate
+            </Link>
+          </div>
+        ) : (
+          /* Activity block when there are certificates */
+          <div className="bg-white rounded-2xl p-8 border border-zinc-200 shadow-sm space-y-4">
+            <h4 className="text-lg font-bold text-zinc-900">Recent Activity</h4>
+            <p className="text-sm text-zinc-500 font-medium leading-relaxed">
+              You have successfully issued <span className="text-zinc-950 font-bold">{issuedCount}</span> certificates to your recipients. You can view, download, or resend them anytime from the <Link href="/issued-docs" className="text-brand-600 hover:text-brand-700 font-semibold underline transition-colors">Issued Documents</Link> section.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   )
