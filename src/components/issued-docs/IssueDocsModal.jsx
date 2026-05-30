@@ -1,4 +1,7 @@
-import { X, Users, Mail, ChevronRight } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { Users, Mail, ChevronRight, Check, ChevronDown, AlertTriangle } from 'lucide-react'
+import Modal from '@/components/Modal'
 
 export default function IssueDocsModal({
   isOpen,
@@ -9,84 +12,185 @@ export default function IssueDocsModal({
   selectedDocId,
   setSelectedDocId,
   loadingDocTemplates,
+  smtpConfigured,
+  loadingSmtpCheck,
   handleContinue
 }) {
-  if (!isOpen) return null
+  const [isOpenDropdown, setIsOpenDropdown] = useState(false)
+  const dropdownRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpenDropdown(false)
+      }
+    }
+    if (isOpenDropdown) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [isOpenDropdown])
+
+  const selectedTemplate = docTemplates.find((dt) => dt.id === selectedDocId)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-100 bg-zinc-50/50">
-          <div>
-            <h3 className="text-lg font-bold text-zinc-900 leading-tight">Issue Credentials</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">Configure recipient format and template blueprint.</p>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors">
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-6 space-y-6">
-          {/* Method selection */}
-          <div className="space-y-2">
-            <span className="block text-xs font-semibold text-zinc-500 uppercase tracking-wide">Recipient Add Method</span>
-            <div className="grid grid-cols-2 gap-3">
-              {/* Manual Entry */}
-              <button
-                onClick={() => setSelectedMethod('manual')}
-                className={`flex items-center justify-center gap-2 border-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all
-                    ${selectedMethod === 'manual' ? 'border-brand-500 bg-brand-50/50 text-brand-700 font-bold' : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'}`}
-              >
-                <Users size={16} />
-                Manual Add
-              </button>
-              {/* Excel Upload (disabled) */}
-              <div className="flex items-center justify-center gap-2 border border-zinc-200 bg-zinc-50 text-zinc-400 py-3 px-4 rounded-xl text-sm font-medium cursor-not-allowed opacity-60 relative overflow-hidden group">
-                <span className="absolute top-1 right-2 text-[8px] font-bold text-zinc-500 border border-zinc-200 bg-white px-1 rounded-full">Soon</span>
-                <Mail size={16} />
-                Excel Upload
-              </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Issue Credentials"
+      subtitle="Configure recipient format and template blueprint."
+      padding={false}
+      maxWidth="max-w-lg"
+    >
+      {/* Modal Body */}
+      <div className="p-6 space-y-6">
+        {!loadingSmtpCheck && !smtpConfigured && (
+          <div className="bg-amber-50/60 border border-amber-100 text-amber-800 rounded-xl p-3.5 text-xs leading-relaxed flex items-start gap-2.5">
+            <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={14} />
+            <div>
+              <span className="font-bold text-[11px] uppercase tracking-wider block mb-0.5">Email Setup Missing</span>
+              Custom SMTP credentials have not been configured yet. You can still generate certificates without email delivery, or set up email dispatch first in <Link href="/settings" className="underline font-bold hover:text-amber-900 transition-colors">Settings</Link>.
             </div>
           </div>
+        )}
 
-          {/* Doc Template Dropdown */}
-          <div className="space-y-1.5">
-            <label htmlFor="doc-select" className="block text-xs font-semibold text-zinc-500 uppercase tracking-wide">Doc Template</label>
-            {loadingDocTemplates ? (
-              <div className="h-10 bg-zinc-100 animate-pulse rounded-lg" />
-            ) : (
-              <select
-                id="doc-select"
-                value={selectedDocId}
-                onChange={(e) => setSelectedDocId(e.target.value)}
-                className="input-default w-full bg-white appearance-none cursor-pointer"
-              >
-                <option value="" disabled>Select a doc template blueprint...</option>
-                {docTemplates.map((dt) => (
-                  <option key={dt.id} value={dt.id}>
-                    {dt.name}
-                  </option>
-                ))}
-              </select>
-            )}
+        {/* Method selection */}
+        <div className="space-y-2">
+          <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Recipient Add Method</span>
+          <div className="grid grid-cols-2 gap-4">
+            {/* Manual Entry */}
+            <button
+              type="button"
+              onClick={() => setSelectedMethod('manual')}
+              className={`group relative w-full h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+                  ${selectedMethod === 'manual'
+                  ? 'border-brand-500 shadow-md shadow-brand-500/15'
+                  : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}
+            >
+              {/* Background Image */}
+              <img
+                src="/images/manual-list.png"
+                alt="Manual Add"
+                className="absolute inset-0 scale-120 h-full object-cover transition-transform duration-500 group-hover:scale-130"
+              />
+
+              {/* Selection Checkmark */}
+              {selectedMethod === 'manual' && (
+                <div className="absolute top-3 right-3 bg-brand-500 text-white rounded-full p-1 z-20 shadow-sm animate-in zoom-in duration-200">
+                  <Check size={12} strokeWidth={3} />
+                </div>
+              )}
+
+              {/* Bottom White Banner */}
+              <div className="relative z-10 w-full bg-white border-t border-zinc-100 px-4 py-2.5 flex items-center gap-2">
+                <Users size={14} className={selectedMethod === 'manual' ? 'text-brand-600' : 'text-zinc-500'} />
+                <span className={`text-xs font-bold ${selectedMethod === 'manual' ? 'text-brand-700' : 'text-zinc-700'}`}>Manual Add</span>
+              </div>
+            </button>
+            {/* Excel Upload (dummy) */}
+            <button
+              type="button"
+              onClick={() => setSelectedMethod('excel')}
+              className={`group relative w-full h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+                  ${selectedMethod === 'excel'
+                  ? 'border-brand-500 shadow-md shadow-brand-500/15'
+                  : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}
+            >
+              {/* Background Image */}
+              <img
+                src="/images/excel2.png"
+                alt="Excel Upload"
+                className="absolute scale-120 inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-130"
+              />
+
+              {/* Selection Checkmark */}
+              {selectedMethod === 'excel' && (
+                <div className="absolute top-3 right-3 bg-brand-500 text-white rounded-full p-1 z-20 shadow-sm animate-in zoom-in duration-200">
+                  <Check size={12} strokeWidth={3} />
+                </div>
+              )}
+
+              {/* Bottom White Banner */}
+              <div className="relative z-10 w-full bg-white border-t border-zinc-100 px-4 py-2.5 flex items-center gap-2">
+                <Mail size={14} className={selectedMethod === 'excel' ? 'text-brand-600' : 'text-zinc-500'} />
+                <span className={`text-xs font-bold ${selectedMethod === 'excel' ? 'text-brand-700' : 'text-zinc-700'}`}>Excel Upload</span>
+              </div>
+            </button>
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/50">
-          <button onClick={onClose} className="btn-secondary px-5 py-2 text-sm font-semibold">Cancel</button>
-          <button
-            onClick={handleContinue}
-            disabled={!selectedDocId || selectedMethod !== 'manual'}
-            className="flex items-center gap-1.5 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Continue
-            <ChevronRight size={14} />
-          </button>
+        {/* Doc Template Dropdown */}
+        <div className="space-y-1.5">
+          <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Doc Template</span>
+          {loadingDocTemplates ? (
+            <div className="h-12 bg-zinc-100 animate-pulse rounded-xl" />
+          ) : (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setIsOpenDropdown(prev => !prev)}
+                className={`w-full bg-white border rounded-xl px-4 py-3 flex items-center justify-between text-sm transition-all cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20
+                  ${isOpenDropdown ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-zinc-400 hover:border-zinc-600'}`}
+              >
+                {selectedTemplate ? (
+                  <span className="font-semibold text-zinc-950">{selectedTemplate.name}</span>
+                ) : (
+                  <span className="text-zinc-600">Select a doc template blueprint...</span>
+                )}
+                <ChevronDown size={16} className={`text-zinc-400 transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isOpenDropdown && (
+                <div className="absolute z-30 left-0 right-0 mt-2 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto py-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                  {docTemplates.length === 0 ? (
+                    <div className="px-4 py-4 text-center text-xs text-zinc-400 font-medium">
+                      No templates available.{' '}
+                      <Link
+                        href="/doc-templates/new"
+                        className="text-brand-600 hover:text-brand-700 underline font-bold transition-colors cursor-pointer"
+                      >
+                        Create one first!
+                      </Link>
+                    </div>
+                  ) : (
+                    docTemplates.map((dt) => {
+                      const isSelected = dt.id === selectedDocId
+                      return (
+                        <button
+                          key={dt.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDocId(dt.id)
+                            setIsOpenDropdown(false)
+                          }}
+                          className={`w-full px-4 py-2.5 flex items-center justify-between hover:bg-zinc-50 transition-colors text-left text-sm cursor-pointer
+                            ${isSelected ? 'bg-brand-50/40 text-brand-700 font-semibold' : 'text-zinc-700'}`}
+                        >
+                          <span>{dt.name}</span>
+                          {isSelected && <Check size={14} className="text-brand-600" />}
+                        </button>
+                      )
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
-    </div>
+
+      {/* Modal Footer */}
+      <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/50">
+        <button onClick={onClose} className="btn-secondary px-5 py-2 text-sm font-semibold">Cancel</button>
+        <button
+          onClick={handleContinue}
+          disabled={!selectedDocId}
+          className="flex items-center gap-1.5 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Continue
+          <ChevronRight size={14} />
+        </button>
+      </div>
+    </Modal>
   )
 }

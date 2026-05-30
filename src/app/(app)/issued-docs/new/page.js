@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ChevronLeft, ArrowRight, Loader2 } from 'lucide-react'
 import api from '@/lib/axios'
 
 import IssueDocsModal from '@/components/issued-docs/IssueDocsModal'
 import WizardStep2Recipients from '@/components/issued-docs/WizardStep2Recipients'
 import WizardStep3Preview from '@/components/issued-docs/WizardStep3Preview'
+import ConfirmModal from '@/components/ConfirmModal'
 
 function NewIssueDocsPageContent() {
   const router = useRouter()
@@ -20,9 +21,6 @@ function NewIssueDocsPageContent() {
 
   // Wizard Step State: 1 (Setup) | 2 (Recipients Builder) | 3 (Preview & Issue)
   const [step, setStep] = useState(docTemplateId ? 2 : 1)
-
-  // Tab State: 'cert' | 'email'
-  const [activeTab, setActiveTab] = useState('cert')
 
   // Doc template details state
   const [docTemplate, setDocTemplate] = useState(null)
@@ -44,6 +42,10 @@ function NewIssueDocsPageContent() {
   // Submit / Saving state
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState(null)
+  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [showSmtpMissingModal, setShowSmtpMissingModal] = useState(false)
+  const [smtpConfigured, setSmtpConfigured] = useState(false)
+  const [loadingSmtpCheck, setLoadingSmtpCheck] = useState(true)
 
   // Fetch doc templates list if starting at Step 1
   useEffect(() => {
@@ -57,6 +59,25 @@ function NewIssueDocsPageContent() {
         .catch(() => setLoadingDocTemplates(false))
     }
   }, [docTemplateId])
+
+  // Check SMTP connection configuration
+  useEffect(() => {
+    api.get('/api/settings/email')
+      .then((res) => {
+        console.log('[DEBUG] SMTP settings response:', res.data)
+        if (res.data && res.data.host) {
+          setSmtpConfigured(true)
+        } else {
+          setSmtpConfigured(false)
+        }
+        setLoadingSmtpCheck(false)
+      })
+      .catch((err) => {
+        console.error('[DEBUG] SMTP settings check failed:', err)
+        setSmtpConfigured(false)
+        setLoadingSmtpCheck(false)
+      })
+  }, [])
 
   // Fetch doc template details on load / template change
   useEffect(() => {
@@ -228,7 +249,7 @@ function NewIssueDocsPageContent() {
         const sendPromises = createdDocs
           .filter(d => d.recipientEmail && d.recipientEmail.trim() !== '')
           .map(d => api.post('/api/issued-docs/send', { issuedDocId: d.id }))
-        
+
         if (sendPromises.length > 0) {
           const results = await Promise.allSettled(sendPromises)
           const failures = results.filter(r => r.status === 'rejected')
@@ -251,6 +272,16 @@ function NewIssueDocsPageContent() {
     }
   }
 
+  async function handleConfirmIssue() {
+    await handleIssueSubmit(true)
+    setShowConfirmModal(false)
+  }
+
+  async function handleConfirmGenerateOnly() {
+    await handleIssueSubmit(false)
+    setShowSmtpMissingModal(false)
+  }
+
   if (loadingDoc) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
@@ -261,64 +292,143 @@ function NewIssueDocsPageContent() {
   }
 
   return (
-    <main className="p-10 w-full max-w-5xl mx-auto min-h-screen flex flex-col">
-      {/* Back button */}
-      <button
-        onClick={goBack}
-        className="flex items-center gap-1.5 text-sm font-semibold text-zinc-500 hover:text-zinc-900 transition-colors mb-6 self-start"
-        disabled={saving}
-      >
-        <ArrowLeft size={15} />
-        {step === 1 ? 'Cancel' : step === 2 && startedFromParams.current ? 'Cancel Issuing' : 'Back'}
-      </button>
+    <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={goBack}
+            className="p-1.5 hover:bg-zinc-100 rounded-lg transition-colors cursor-pointer text-zinc-500 hover:text-zinc-900 disabled:opacity-50"
+            disabled={saving}
+            title={step === 1 ? 'Cancel' : step === 2 && startedFromParams.current ? 'Cancel Issuing' : 'Back'}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div>
+            <h1 className="text-sm font-bold text-zinc-900 leading-tight">
+              {step === 1 ? 'Issue Credentials' : step === 2 ? 'Add Recipients' : 'Preview Documents'}
+            </h1>
+            <p className="text-xs text-zinc-500 font-medium">
+              {step === 1
+                ? 'Configure recipient format and blueprint.'
+                : step === 2
+                  ? `Template: ${docTemplate?.name || ''}`
+                  : `Template: ${docTemplate?.name || ''} · ${recipients.length} certificates`}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {step === 2 && (
+            <button
+              onClick={nextStep}
+              className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
+            >
+              Next: Preview
+              <ArrowRight size={14} />
+            </button>
+          )}
+          {step === 3 && (
+            <>
+              <button
+                onClick={() => handleIssueSubmit(false)}
+                disabled={!!saving}
+                className="flex items-center gap-2 bg-white text-zinc-700 border border-zinc-200 rounded-full px-5 py-2 text-sm font-medium hover:bg-zinc-50 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {saving === 'generate' && <Loader2 size={14} className="animate-spin" />}
+                Generate Only
+              </button>
+              <button
+                onClick={() => {
+                  if (!smtpConfigured) {
+                    setShowSmtpMissingModal(true)
+                  } else {
+                    setShowConfirmModal(true)
+                  }
+                }}
+                disabled={!!saving}
+                className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {saving === 'email' && <Loader2 size={14} className="animate-spin" />}
+                Issue & Send
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
-      {/* ── STEP 1: CONFIGURE ISSUING (FALLBACK MODAL) ── */}
-      {step === 1 && (
-        <IssueDocsModal
-          isOpen={true}
-          onClose={() => router.push('/issued-docs')}
-          selectedMethod={selectedMethod}
-          setSelectedMethod={setSelectedMethod}
-          docTemplates={docTemplates}
-          selectedDocId={selectedDocId}
-          setSelectedDocId={setSelectedDocId}
-          loadingDocTemplates={loadingDocTemplates}
-          handleContinue={() => {
-            if (selectedDocId) setStep(2)
-          }}
-        />
-      )}
+      <main className="px-10 py-5 w-full  mx-auto flex-1 flex flex-col">
+        {/* ── STEP 1: CONFIGURE ISSUING (FALLBACK MODAL) ── */}
+        {step === 1 && (
+          <IssueDocsModal
+            isOpen={true}
+            onClose={() => router.push('/issued-docs')}
+            selectedMethod={selectedMethod}
+            setSelectedMethod={setSelectedMethod}
+            docTemplates={docTemplates}
+            selectedDocId={selectedDocId}
+            setSelectedDocId={setSelectedDocId}
+            loadingDocTemplates={loadingDocTemplates}
+            smtpConfigured={smtpConfigured}
+            loadingSmtpCheck={loadingSmtpCheck}
+            handleContinue={() => {
+              if (selectedDocId) setStep(2)
+            }}
+          />
+        )}
 
-      {/* ── STEP 2: MANUAL RECIPIENT TABLE ── */}
-      {step === 2 && (
-        <WizardStep2Recipients
-          docTemplate={docTemplate}
-          recipients={recipients}
-          customKeys={customKeys}
-          addRecipientRow={addRecipientRow}
-          updateRecipientField={updateRecipientField}
-          updateRecipientCustomField={updateRecipientCustomField}
-          removeRecipientRow={removeRecipientRow}
-          nextStep={nextStep}
-        />
-      )}
+        {/* ── STEP 2: MANUAL RECIPIENT TABLE ── */}
+        {step === 2 && (
+          <WizardStep2Recipients
+            docTemplate={docTemplate}
+            recipients={recipients}
+            customKeys={customKeys}
+            addRecipientRow={addRecipientRow}
+            updateRecipientField={updateRecipientField}
+            updateRecipientCustomField={updateRecipientCustomField}
+            removeRecipientRow={removeRecipientRow}
+            nextStep={nextStep}
+          />
+        )}
 
-      {/* ── STEP 3: PREVIEW & REVIEW ── */}
-      {step === 3 && (
-        <WizardStep3Preview
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          docTemplate={docTemplate}
-          recipients={recipients}
-          previewIndex={previewIndex}
-          setPreviewIndex={setPreviewIndex}
-          submitError={submitError}
-          saving={saving}
-          handleIssueSubmit={handleIssueSubmit}
-          goBack={goBack}
-        />
-      )}
-    </main>
+        {/* ── STEP 3: PREVIEW & REVIEW ── */}
+        {step === 3 && (
+          <WizardStep3Preview
+            docTemplate={docTemplate}
+            recipients={recipients}
+            previewIndex={previewIndex}
+            setPreviewIndex={setPreviewIndex}
+            submitError={submitError}
+            saving={saving}
+            handleIssueSubmit={handleIssueSubmit}
+            goBack={goBack}
+          />
+        )}
+      </main>
+
+      <ConfirmModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirmIssue}
+        title="Issue & Send Credentials"
+        message={`Are you sure you want to issue and send certificates for ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}? This will generate the final PDF document credentials and dispatch emails immediately.`}
+        confirmText="Issue & Send"
+        cancelText="Cancel"
+        loading={saving === 'email'}
+        variant="brand"
+      />
+
+      <ConfirmModal
+        isOpen={showSmtpMissingModal}
+        onClose={() => setShowSmtpMissingModal(false)}
+        onConfirm={handleConfirmGenerateOnly}
+        title="SMTP Credentials Missing"
+        message="Your SMTP email connection settings have not been configured yet. Without an email connection, certificates cannot be sent. Would you like to proceed with generating the certificates only (without sending emails)?"
+        confirmText="Generate Only"
+        cancelText="Cancel"
+        loading={saving === 'generate'}
+        variant="warning"
+      />
+    </div>
   )
 }
 

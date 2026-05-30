@@ -3,23 +3,23 @@
 import { useState, useRef } from 'react'
 import { Mail, Sparkles } from 'lucide-react'
 
-export default function EmailTemplateEditor({ 
-  initialData = null, 
-  onSave, 
-  onCancel, 
-  saving = false 
+export default function EmailTemplateEditor({
+  initialData = null,
+  onSave,
+  onCancel,
+  saving = false
 }) {
   const [name, setName] = useState(initialData?.name || '')
   const [subject, setSubject] = useState(initialData?.subject || '')
   const [body, setBody] = useState(initialData?.body || '')
-  
+
   // Track last focused input ('subject' or 'body') so we know where to insert placeholder
   const [lastFocusedField, setLastFocusedField] = useState('body')
-  
+
   const subjectRef = useRef(null)
   const bodyRef = useRef(null)
-  
-  const [error, setError] = useState(null)
+
+  const [errors, setErrors] = useState({})
 
   const placeholders = [
     { label: 'Recipient Name', value: '[recipient_name]', desc: 'e.g. John Doe' },
@@ -40,10 +40,13 @@ export default function EmailTemplateEditor({
       const input = activeRef.current
       const start = input.selectionStart
       const end = input.selectionEnd
-      
+
       const newValue = value.substring(0, start) + placeholderValue + value.substring(end)
       setValue(newValue)
-      
+      if (errors[lastFocusedField]) {
+        setErrors(prev => ({ ...prev, [lastFocusedField]: null }))
+      }
+
       // Keep focus and place cursor right after inserted placeholder
       setTimeout(() => {
         input.focus()
@@ -53,26 +56,30 @@ export default function EmailTemplateEditor({
     } else {
       // Fallback if no active focus
       setBody(prev => prev + placeholderValue)
+      if (errors.body) setErrors(prev => ({ ...prev, body: null }))
     }
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setError(null)
+    const newErrors = {}
 
     if (!name.trim()) {
-      setError('Template name is required')
-      return
+      newErrors.name = 'Template name is required'
     }
     if (!subject.trim()) {
-      setError('Email subject is required')
-      return
+      newErrors.subject = 'Email subject is required'
     }
     if (!body.trim()) {
-      setError('Email body is required')
+      newErrors.body = 'Email body is required'
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors)
       return
     }
 
+    setErrors({})
     onSave({
       name: name.trim(),
       subject: subject.trim(),
@@ -93,7 +100,7 @@ export default function EmailTemplateEditor({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
       {/* Editor Form - 7 Cols */}
       <div className="lg:col-span-7 space-y-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form id="email-template-form" onSubmit={handleSubmit} className="space-y-6">
           <div className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
             <h3 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
               <Mail size={16} className="text-brand-600" />
@@ -108,11 +115,15 @@ export default function EmailTemplateEditor({
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  if (errors.name) setErrors(prev => ({ ...prev, name: null }))
+                }}
                 placeholder="e.g. React Summit 2026 Attendee Email"
                 className="input-default w-full"
                 autoFocus
               />
+              {errors.name && <p className="text-xs text-red-600 font-semibold">{errors.name}</p>}
               <p className="text-[11px] text-zinc-400">For internal organization only. Recipients won't see this.</p>
             </div>
 
@@ -148,11 +159,15 @@ export default function EmailTemplateEditor({
                 ref={subjectRef}
                 type="text"
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => {
+                  setSubject(e.target.value)
+                  if (errors.subject) setErrors(prev => ({ ...prev, subject: null }))
+                }}
                 onFocus={() => handleFocus('subject')}
                 placeholder="e.g. Your certificate for [event_name] is ready!"
                 className="input-default w-full border border-zinc-200 focus:border-zinc-900 outline-none"
               />
+              {errors.subject && <p className="text-xs text-red-600 font-semibold">{errors.subject}</p>}
             </div>
 
             {/* Email Body */}
@@ -163,46 +178,30 @@ export default function EmailTemplateEditor({
               <textarea
                 ref={bodyRef}
                 value={body}
-                onChange={(e) => setBody(e.target.value)}
+                onChange={(e) => {
+                  setBody(e.target.value)
+                  if (errors.body) setErrors(prev => ({ ...prev, body: null }))
+                }}
                 onFocus={() => handleFocus('body')}
                 placeholder="Write your email content here..."
                 rows={10}
                 className="w-full border border-zinc-200 rounded-lg p-3 text-sm text-zinc-900 outline-none focus:border-zinc-900 resize-none font-sans leading-relaxed h-72"
               />
+              {errors.body && <p className="text-xs text-red-600 font-semibold">{errors.body}</p>}
             </div>
-
-            {error && (
-              <p className="text-sm text-red-600 font-medium">{error}</p>
-            )}
           </div>
 
-          {/* Form Actions */}
-          <div className="flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="btn-secondary px-5 py-2"
-              disabled={saving}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {saving ? 'Saving...' : initialData ? 'Save Changes' : 'Create Template'}
-            </button>
-          </div>
+          {/* Hidden submit button to preserve enter-key submission */}
+          <button type="submit" className="hidden" />
         </form>
       </div>
 
       {/* Live Preview Pane - 5 Cols */}
       <div className="lg:col-span-5 space-y-4">
         <h3 className="text-xs font-semibold text-zinc-700 uppercase tracking-wide">
-          Live Client Preview
+          Live Client Sample Preview
         </h3>
-        
+
         <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm flex flex-col h-[520px]">
           {/* Email Client Header */}
           <div className="bg-zinc-50 border-b border-zinc-200 px-4 py-3 space-y-1.5 shrink-0">
@@ -212,7 +211,7 @@ export default function EmailTemplateEditor({
               <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 inline-block"></span>
               <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 inline-block"></span>
             </div>
-            
+
             <div className="grid grid-cols-12 gap-1 text-xs">
               <span className="col-span-2 text-zinc-400 font-medium">From:</span>
               <span className="col-span-10 text-zinc-700 truncate font-medium">

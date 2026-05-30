@@ -10,11 +10,18 @@ export default function WizardStep2Recipients({
   removeRecipientRow,
   nextStep
 }) {
+  const readyCount = recipients.filter((r) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const nameValid = r.name && r.name.trim() !== ''
+    const emailValid = !r.email || r.email.trim() === '' || emailRegex.test(r.email.trim())
+    return nameValid && emailValid
+  }).length
+
   return (
     <section className="flex-1 flex flex-col">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-2xl font-bold text-zinc-900">Recipient List Builder</h3>
+          {/* <h3 className="text-2xl font-bold text-zinc-900">Recipient List Builder</h3> */}
           <p className="text-sm text-zinc-500 mt-1">
             Enter recipient details. Column fields match dynamic values in template <strong>{docTemplate?.name}</strong>.
           </p>
@@ -112,26 +119,12 @@ export default function WizardStep2Recipients({
         </div>
 
         <div className="bg-zinc-50/70 border-t border-zinc-200 px-6 py-4 flex items-center justify-between text-xs text-zinc-500">
-          <span className="font-semibold">{recipients.length} Recipient(s) ready</span>
+          <span className="font-semibold">{readyCount} Recipient(s) ready</span>
           <span>All columns generated dynamically from Doc Template</span>
         </div>
       </div>
 
-      <div className="mt-8 flex justify-end gap-3">
-        <button
-          onClick={addRecipientRow}
-          className="btn-secondary px-5 py-2.5 text-sm font-semibold"
-        >
-          Add Row
-        </button>
-        <button
-          onClick={nextStep}
-          className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20"
-        >
-          Next: Preview
-          <ArrowRight size={15} />
-        </button>
-      </div>
+
     </section>
   )
 }

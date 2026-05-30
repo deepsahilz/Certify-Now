@@ -190,12 +190,11 @@ export async function POST(request) {
 
       // Draw fields
       for (const field of fields) {
-        let textToDraw = field.key
-        if (textToDraw === '[name]') textToDraw = doc.recipientName
-        else if (textToDraw === '[email]') textToDraw = doc.recipientEmail
-        else {
-          textToDraw = doc.values?.[field.key] || field.key
-        }
+        const textToDraw = (field.key === '[name]')
+          ? (doc.recipientName || '')
+          : (field.key === '[email]')
+            ? (doc.recipientEmail || '')
+            : (doc.values?.[field.key] || '')
 
         const family = field.fontFamily || 'OpenSans'
         const isBold = field.fontWeight === 'bold'

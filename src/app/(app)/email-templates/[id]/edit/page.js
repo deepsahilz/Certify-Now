@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ChevronLeft, Loader2 } from 'lucide-react'
 import api from '@/lib/axios'
 import EmailTemplateEditor from '@/components/email-templates/EmailTemplateEditor'
 
@@ -41,58 +41,58 @@ export default function EditEmailTemplatePage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-        <Loader2 size={28} className="animate-spin text-brand-600" />
-        <p className="text-sm text-zinc-500 font-medium font-sans">Loading template details...</p>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <main className="p-10 w-full max-w-7xl mx-auto space-y-4">
-        <button
-          onClick={() => router.push('/email-templates')}
-          className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors mb-6 cursor-pointer"
-        >
-          <ArrowLeft size={15} />
-          Back to templates
-        </button>
-        <div className="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-sm font-semibold max-w-xl">
-          {error}
-        </div>
-      </main>
-    )
-  }
-
   return (
-    <main className="p-10 w-full max-w-7xl mx-auto">
-      <div className="mb-8">
-        <button
-          onClick={() => router.push('/email-templates')}
-          className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors mb-6 cursor-pointer"
-        >
-          <ArrowLeft size={15} />
-          Back to templates
-        </button>
-        <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">
-          Edit Email Template
-        </h2>
-        <p className="text-sm text-zinc-500 mt-1.5 font-medium">
-          Modify your email subject, body, or name. Changes will apply to all future certificate dispatches using this template.
-        </p>
+    <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => router.push('/email-templates')}
+            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div>
+            <h1 className="text-lg font-bold text-zinc-900 leading-tight">Edit Email Template</h1>
+            <p className="text-xs text-zinc-500 font-medium">
+              Modify your email subject, body, or name. Changes will apply to all future certificate dispatches.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            form="email-template-form"
+            disabled={saving || loading || !!error}
+            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {saving ? <Loader2 size={15} className="animate-spin" /> : null}
+            {saving ? 'Saving…' : 'Save Changes'}
+          </button>
+        </div>
       </div>
 
-      {template && (
-        <EmailTemplateEditor
-          initialData={template}
-          onSave={handleSave}
-          onCancel={() => router.push('/email-templates')}
-          saving={saving}
-        />
-      )}
-    </main>
+      <main className="p-8 w-full max-w-7xl mx-auto flex-1">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
+            <Loader2 size={28} className="animate-spin text-brand-600" />
+            <p className="text-sm text-zinc-500 font-medium font-sans">Loading template details...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-sm font-semibold max-w-xl">
+            {error}
+          </div>
+        ) : (
+          template && (
+            <EmailTemplateEditor
+              initialData={template}
+              onSave={handleSave}
+              onCancel={() => router.push('/email-templates')}
+              saving={saving}
+            />
+          )
+        )}
+      </main>
+    </div>
   )
 }

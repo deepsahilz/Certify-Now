@@ -7,11 +7,53 @@ import api from '@/lib/axios'
 export default function CertificatePreview({ assetPath, fields, recipient, originalWidth, originalHeight }) {
   const canvasRef = useRef(null)
   const fabricRef = useRef(null)
+  const containerRef = useRef(null)
+  const pdfDocRef = useRef(null)
   const [loading, setLoading] = useState(true)
-  const [dimensions, setDimensions] = useState({ width: 650, height: 400 })
+  const [dimensions, setDimensions] = useState({ width: null, height: null })
+  const [parentWidth, setParentWidth] = useState(null)
+
+  // Measure parent width and handle resize with 250ms debounce
+  useEffect(() => {
+    if (!containerRef.current) return
+
+    let timeoutId = null
+    const handleResize = () => {
+      if (timeoutId) clearTimeout(timeoutId)
+      timeoutId = setTimeout(() => {
+        const w = containerRef.current?.parentElement?.clientWidth
+        if (w && w !== parentWidth) {
+          setParentWidth(w)
+        }
+      }, 250)
+    }
+
+    // Set initial width
+    const initialWidth = containerRef.current?.parentElement?.clientWidth
+    if (initialWidth) {
+      setParentWidth(initialWidth)
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }, [parentWidth])
+
+  // Clean up PDF Document on unmount
+  useEffect(() => {
+    return () => {
+      if (pdfDocRef.current) {
+        pdfDocRef.current.destroy()
+        pdfDocRef.current = null
+      }
+    }
+  }, [])
 
   // 1. Initialize Fabric canvas & render PDF background
   useEffect(() => {
+    if (parentWidth === null) return
     let cancelled = false
 
     async function initCanvas() {
@@ -22,21 +64,32 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
       const pdfjsLib = await import('pdfjs-dist')
       pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
 
-      // Get signed URL of design PDF asset
-      const sigRes = await api.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
-      const { url } = sigRes.data
+      // Pre-load all font families used in fields to prevent rendering default fallback fonts
+      const fontFamilies = Array.from(new Set(fields.map(f => f.fontFamily).filter(Boolean)))
+      const fontLoads = fontFamilies.map(font => {
+        return document.fonts.load(`16px "${font}"`)
+          .catch(e => console.warn(`Failed to preload font ${font}:`, e))
+      })
+      await Promise.all(fontLoads)
 
-      const pdfDoc = await pdfjsLib.getDocument(url).promise
+      let pdfDoc = pdfDocRef.current
+      if (!pdfDoc) {
+        // Get signed URL of design PDF asset
+        const sigRes = await api.get(`/api/templates/asset-url?path=${encodeURIComponent(assetPath)}`)
+        const { url } = sigRes.data
+        pdfDoc = await pdfjsLib.getDocument(url).promise
+        pdfDocRef.current = pdfDoc
+      }
+
       const page = await pdfDoc.getPage(1)
 
-      // Fit preview canvas within container width (max 650px)
-      const targetWidth = Math.min(window.innerWidth - 80, 650)
+      // Fit preview canvas within container width (max 800px)
+      const targetWidth = Math.min(parentWidth, 800)
       const baseViewport = page.getViewport({ scale: 1 })
       const currentScale = targetWidth / baseViewport.width
       const viewport = page.getViewport({ scale: currentScale })
 
       if (cancelled) {
-        pdfDoc.destroy()
         return
       }
 
@@ -84,12 +137,11 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
 
       // Add fields as read-only Textboxes
       fields.forEach((field) => {
-        let displayText = field.key
-        if (displayText === '[name]') displayText = recipient.name
-        else if (displayText === '[email]') displayText = recipient.email
-        else {
-          displayText = recipient.customValues?.[field.key] || field.key
-        }
+        const displayText = (field.key === '[name]')
+          ? (recipient.name || '')
+          : (field.key === '[email]')
+            ? (recipient.email || '')
+            : (recipient.customValues?.[field.key] || '')
 
         const text = new Textbox(displayText, {
           left: field.x * scaleFactor,
@@ -124,7 +176,7 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
         fabricRef.current = null
       }
     }
-  }, [assetPath, fields, originalWidth])
+  }, [assetPath, fields, originalWidth, parentWidth])
 
   // 2. Update text values when recipient changes
   useEffect(() => {
@@ -134,12 +186,11 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
     objects.forEach((obj) => {
       const fieldKey = obj.data?.fieldKey
       if (fieldKey) {
-        let displayText = fieldKey
-        if (displayText === '[name]') displayText = recipient.name
-        else if (displayText === '[email]') displayText = recipient.email
-        else {
-          displayText = recipient.customValues?.[fieldKey] || fieldKey
-        }
+        const displayText = (fieldKey === '[name]')
+          ? (recipient.name || '')
+          : (fieldKey === '[email]')
+            ? (recipient.email || '')
+            : (recipient.customValues?.[fieldKey] || '')
         obj.set('text', displayText)
       }
     })
@@ -149,12 +200,12 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
 
   return (
     <div
+      ref={containerRef}
       className="relative shadow-xl rounded-xl overflow-hidden bg-white border border-zinc-200 mx-auto select-none"
       style={{
-        width: dimensions.width,
-        height: dimensions.height,
-        minWidth: dimensions.width,
-        minHeight: dimensions.height
+        width: dimensions.width ? `${dimensions.width}px` : '100%',
+        height: dimensions.height ? `${dimensions.height}px` : '400px',
+        maxWidth: '100%'
       }}
     >
       {loading && (

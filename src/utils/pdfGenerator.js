@@ -109,12 +109,11 @@ export async function generateAndDownloadCertificate(doc) {
   }
 
   for (const field of fields) {
-    let textToDraw = field.key
-    if (textToDraw === '[name]') textToDraw = doc.recipientName
-    else if (textToDraw === '[email]') textToDraw = doc.recipientEmail
-    else {
-      textToDraw = doc.values?.[field.key] || field.key
-    }
+    const textToDraw = (field.key === '[name]')
+      ? (doc.recipientName || '')
+      : (field.key === '[email]')
+        ? (doc.recipientEmail || '')
+        : (doc.values?.[field.key] || '')
 
     // Determine which embedded font to use
     const family = field.fontFamily || 'OpenSans'
@@ -151,16 +150,6 @@ export async function generateAndDownloadCertificate(doc) {
       adjustedX = x + (boxWidth - textWidth) / 2
     } else if (align === 'right') {
       adjustedX = x + (boxWidth - textWidth)
-    }
-
-    if (field.key === '[name]') {
-      alert(`DIAGNOSTIC - [name]:\n` +
-        `designWidth=${designWidth}, designHeight=${designHeight}\n` +
-        `cropWidth=${cropWidth}, cropHeight=${cropHeight}, cropX=${cropX}, cropY=${cropY}\n` +
-        `field.x=${field.x}, field.y=${field.y}, field.width=${field.width}\n` +
-        `fontSize=${fontSize}, textWidth=${textWidth}\n` +
-        `x=${x}, y=${y}, adjustedX=${adjustedX}, align=${align}`
-      )
     }
 
     // Color parsing
