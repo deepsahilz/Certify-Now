@@ -141,7 +141,7 @@ export default function IssueDocsModal({
               </button>
 
               {isOpenDropdown && (
-                <div className="absolute z-30 left-0 right-0 mt-2 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto py-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute z-30 left-0 right-0 mt-0 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                   {docTemplates.length === 0 ? (
                     <div className="px-4 py-4 text-center text-xs text-zinc-400 font-medium">
                       No event templates available.{' '}
@@ -163,7 +163,7 @@ export default function IssueDocsModal({
                             setSelectedDocId(dt.id)
                             setIsOpenDropdown(false)
                           }}
-                          className={`w-full px-4 py-2.5 flex items-center justify-between hover:bg-zinc-50 transition-colors text-left text-sm cursor-pointer
+                          className={`w-full px-4 py-2 flex items-center justify-between hover:bg-zinc-50 transition-colors text-left text-sm cursor-pointer
                             ${isSelected ? 'bg-brand-50/40 text-brand-700 font-semibold' : 'text-zinc-700'}`}
                         >
                           <span>{dt.name}</span>

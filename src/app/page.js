@@ -2,21 +2,21 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { 
-  Award, 
-  Users, 
-  Library, 
-  Plus, 
-  Check, 
-  ChevronDown, 
-  Mail, 
-  FileText, 
+import {
+  Award,
+  Users,
+  Library,
+  Plus,
+  Check,
+  ChevronDown,
+  Mail,
+  FileText,
   FileCheck,
-  LayoutDashboard, 
-  Settings, 
-  ShieldCheck, 
-  Zap, 
-  Download, 
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Zap,
+  Download,
   Sparkles,
   ArrowRight,
   PenTool,
@@ -32,15 +32,14 @@ function FAQItem({ question, answer }) {
         className="w-full py-5 flex items-center justify-between text-left font-semibold text-zinc-900 hover:text-brand-600 transition-colors cursor-pointer"
       >
         <span className="text-base sm:text-lg">{question}</span>
-        <ChevronDown 
-          size={18} 
-          className={`text-zinc-400 transform transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-600' : ''}`} 
+        <ChevronDown
+          size={18}
+          className={`text-zinc-400 transform transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-600' : ''}`}
         />
       </button>
-      <div 
-        className={`overflow-hidden transition-all duration-300 ${
-          isOpen ? 'max-h-48 pb-5 opacity-100' : 'max-h-0 opacity-0'
-        }`}
+      <div
+        className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-48 pb-5 opacity-100' : 'max-h-0 opacity-0'
+          }`}
       >
         <p className="text-sm sm:text-base text-zinc-600 leading-relaxed font-medium">
           {answer}
@@ -55,8 +54,8 @@ export default function Home() {
 
   const faqs = [
     {
-      question: "Do I need my own email server (SMTP)?",
-      answer: "No, you can download certificates instantly as high-resolution PDFs for free. However, if you want to automatically email certificates as attachments to recipients directly through CertifyNow, you can easily configure your own custom SMTP details in Settings."
+      question: "Do I need my own SMTP server?",
+      answer: "Yes, you need to connect your own SMTP credentials (e.g., Gmail, SendGrid, Zoho) if you want to email certificates directly through the app. However, even without it, you can fully generate and download certificates as high-resolution PDFs, and configure email dispatch later when you are ready."
     },
     {
       question: "What formats of recipient data do you support?",
@@ -69,6 +68,10 @@ export default function Home() {
     {
       question: "Are there pre-loaded web fonts available?",
       answer: "Yes! We support modern Google Fonts like Inter, Outfit, Satoshi, Gellix, and Rational. Our rendering engine preloads these fonts dynamically so there are no fallback-text rendering glitches in preview canvas or downloaded PDFs."
+    },
+    {
+      question: "Can I issue items other than certificates (e.g. badges, ID cards)?",
+      answer: "Absolutely! While CertifyNow is certificate-focused, our layout designer and database structure are completely format-agnostic. You can upload any PDF design layout—such as ID cards, membership cards, event badges, voucher tickets, or diplomas—and map dynamic fields to issue them in bulk."
     }
   ]
 
@@ -83,7 +86,7 @@ export default function Home() {
             </div>
             <span className="text-xl font-bold tracking-tight text-zinc-950 font-display">CertifyNow</span>
           </div>
-          
+
           <nav className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">Features</a>
             <a href="#demo" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">Interactive Demo</a>
@@ -92,14 +95,14 @@ export default function Home() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link 
-              href="/login" 
+            <Link
+              href="/login"
               className="text-sm font-semibold text-zinc-600 hover:text-zinc-950 px-4 py-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
             >
               Sign In
             </Link>
-            <Link 
-              href="/signup" 
+            <Link
+              href="/signup"
               className="bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm shadow-brand-500/10 cursor-pointer"
             >
               Get Started
@@ -124,21 +127,21 @@ export default function Home() {
           Design, Issue, and Automate <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Beautiful Credentials</span>
         </h1>
-        
+
         <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto mt-6 leading-relaxed font-medium">
-          The cleanest, most minimal way to manage and deliver high-quality certificates. Upload recipient lists, build design blueprints, and email high-resolution PDFs automatically.
+          The cleanest, most minimal way to manage and deliver certificates, badges, ID cards, and other custom PDF documents. Upload recipient lists, build design blueprints, and automate high-resolution email delivery.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10">
-          <Link 
-            href="/signup" 
+          <Link
+            href="/signup"
             className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-full px-8 py-3.5 text-sm shadow-md shadow-brand-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer w-full sm:w-auto justify-center"
           >
             Create Your Account
             <ArrowRight size={16} />
           </Link>
-          <Link 
-            href="/login" 
+          <Link
+            href="/login"
             className="bg-white border border-zinc-200 text-zinc-800 hover:bg-zinc-50 hover:text-zinc-900 font-semibold rounded-full px-8 py-3.5 text-sm shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer w-full sm:w-auto justify-center"
           >
             View My Dashboard
@@ -151,26 +154,24 @@ export default function Home() {
         <div className="text-center mb-8">
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 font-display">Experience the Interface</h2>
           <p className="text-sm sm:text-base text-zinc-500 mt-2 font-medium">Toggle the views below to preview the platform layout.</p>
-          
+
           <div className="inline-flex bg-zinc-200/60 p-1.5 rounded-full mt-6 border border-zinc-300/40">
-            <button 
+            <button
               onClick={() => setMockView('dashboard')}
-              className={`flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${
-                mockView === 'dashboard' 
-                  ? 'bg-white text-zinc-950 shadow-sm' 
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
+              className={`flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${mockView === 'dashboard'
+                ? 'bg-white text-zinc-950 shadow-sm'
+                : 'text-zinc-500 hover:text-zinc-900'
+                }`}
             >
               <LayoutDashboard size={14} />
               Platform Dashboard
             </button>
-            <button 
+            <button
               onClick={() => setMockView('editor')}
-              className={`flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${
-                mockView === 'editor' 
-                  ? 'bg-white text-zinc-950 shadow-sm' 
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
+              className={`flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all cursor-pointer ${mockView === 'editor'
+                ? 'bg-white text-zinc-950 shadow-sm'
+                : 'text-zinc-500 hover:text-zinc-900'
+                }`}
             >
               <PenTool size={14} />
               Certificate Editor
@@ -180,7 +181,7 @@ export default function Home() {
 
         {/* Dashboard Mockup Screen */}
         <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xl overflow-hidden min-h-[460px] flex flex-col md:flex-row transition-all duration-300">
-          
+
           {/* Mock Sidebar */}
           <div className="w-full md:w-56 bg-zinc-50 border-r border-zinc-200/80 p-4 flex flex-col gap-6">
             <div className="flex items-center gap-2 px-2">
@@ -189,7 +190,7 @@ export default function Home() {
               </div>
               <span className="text-sm font-bold text-zinc-900">CertifyNow</span>
             </div>
-            
+
             <div className="space-y-1">
               <div className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg ${mockView === 'dashboard' ? 'bg-brand-50 border border-brand-100 text-brand-700' : 'text-zinc-600'}`}>
                 <LayoutDashboard size={14} />
@@ -229,7 +230,7 @@ export default function Home() {
                     <p className="text-[11px] text-zinc-400 mt-1 font-medium">Manage and track your issued certificates.</p>
                   </div>
                   <div className="h-8 bg-brand-600 text-white rounded-full px-3.5 flex items-center justify-center text-xs font-semibold shadow-sm">
-                    + Create Event
+                    + Issue New
                   </div>
                 </div>
 
@@ -307,7 +308,7 @@ export default function Home() {
             ) : (
               /* EDITOR VIEW CONTENT */
               <div className="flex-1 flex flex-col md:flex-row h-full">
-                
+
                 {/* Editor Sidebar */}
                 <div className="w-full md:w-48 bg-white border-r border-zinc-200/60 p-4 space-y-4 text-xs">
                   <div>
@@ -334,7 +335,7 @@ export default function Home() {
 
                 {/* Editor Canvas Area */}
                 <div className="flex-1 p-6 flex flex-col justify-center items-center bg-zinc-200/50 relative overflow-hidden">
-                  
+
                   {/* Floating tooltip */}
                   <div className="absolute top-8 left-8 bg-brand-600 text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-md flex items-center gap-1.5 animate-bounce">
                     <Sparkles size={10} />
@@ -489,7 +490,7 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
-          
+
           {/* Step 1 */}
           <div className="space-y-4">
             <div className="w-10 h-10 bg-brand-100 text-brand-700 font-extrabold flex items-center justify-center rounded-full text-base">
@@ -548,23 +549,23 @@ export default function Home() {
       <section className="py-20 px-6 max-w-5xl mx-auto text-center">
         <div className="bg-zinc-950 text-white rounded-3xl p-10 sm:p-16 relative overflow-hidden shadow-xl">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand-900/30 via-transparent to-transparent"></div>
-          
+
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-display leading-tight">
-              Start Issuing Certificates in Minutes
+              Start Issuing Documents in Minutes
             </h2>
             <p className="text-sm sm:text-base text-zinc-400 font-semibold max-w-md mx-auto">
               Unlock a clean, automated issuing pipeline today. No setup fees, no complex onboarding.
             </p>
             <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link 
-                href="/signup" 
+              <Link
+                href="/signup"
                 className="bg-brand-600 text-white font-semibold rounded-full px-8 py-3.5 text-sm hover:bg-brand-700 transition-all shadow-md shadow-brand-500/10 cursor-pointer w-full sm:w-auto"
               >
                 Sign Up for Free
               </Link>
-              <Link 
-                href="/login" 
+              <Link
+                href="/login"
                 className="bg-transparent border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 font-semibold rounded-full px-8 py-3.5 text-sm transition-all cursor-pointer w-full sm:w-auto"
               >
                 Sign In to Platform
@@ -587,12 +588,22 @@ export default function Home() {
             <span className="text-sm font-bold text-zinc-950 font-display">CertifyNow</span>
           </div>
 
-          <p>© 2026 CertifyNow. All rights reserved.</p>
+          <div className="flex flex-col items-center gap-1.5 text-sm  justify-center sm:justify-start">
+            <h2>© 2026 CertifyNow</h2>
+
+            <div className='flex items-center  gap-2'>
+              Developed & maintained by
+              <a href="https://github.com/deepsahilz" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-855 hover:text-brand-600 font-semibold transition-colors underline decoration-zinc-300 hover:decoration-brand-500 underline-offset-2">
+                <img src="/images/deepcodes4.png" alt="deepcodes logo" className="w-4.5 h-4.5  object-contain shrink-0" />
+                <span>deepsahilz</span>
+              </a>
+            </div>
+          </div>
 
           <div className="flex gap-4">
-            <a href="#" className="hover:text-zinc-900 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-zinc-900 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-zinc-900 transition-colors">Support</a>
+            <Link href="/privacy" className="hover:text-zinc-900 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-zinc-900 transition-colors">Terms of Service</Link>
+            <a href="mailto:support@certifynow.com" className="hover:text-zinc-900 transition-colors">Support</a>
           </div>
         </div>
       </footer>
