@@ -30,7 +30,7 @@ export default function DocTemplatesPage() {
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Event Templates</h1>
+          <h1 className="text-sm md:  text-lg font-bold text-zinc-900 leading-tight">Event Templates</h1>
           <p className="text-xs text-zinc-500 font-medium hidden sm:block">
             Configure events by mapping certificate design and email invitation templates.
           </p>

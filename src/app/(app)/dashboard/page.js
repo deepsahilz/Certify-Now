@@ -1,17 +1,17 @@
 import { createClient } from '@/utils/supabase/server'
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
-import { 
-  Plus, 
-  Award, 
-  Library, 
-  Users, 
-  FileCheck, 
-  Mail, 
-  PenTool, 
-  CheckCircle2, 
-  AlertTriangle, 
-  ArrowRight, 
+import {
+  Plus,
+  Award,
+  Library,
+  Users,
+  FileCheck,
+  Mail,
+  PenTool,
+  CheckCircle2,
+  AlertTriangle,
+  ArrowRight,
   Sparkles,
   ChevronRight,
   TrendingUp
@@ -111,8 +111,8 @@ export default async function DashboardPage() {
 
   // Calculate success rates
   const totalDispatched = statusStats.sent + statusStats.failed
-  const deliveryRate = totalDispatched > 0 
-    ? Math.round((statusStats.sent / totalDispatched) * 100) 
+  const deliveryRate = totalDispatched > 0
+    ? Math.round((statusStats.sent / totalDispatched) * 100)
     : 100
 
   return (
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
       {/* Top Bar */}
       <div className="relative md:sticky md:top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Dashboard</h1>
+          <h1 className="text-md md:text-lg font-bold text-zinc-900 leading-tight">Dashboard</h1>
           <p className="text-xs text-zinc-500 font-medium hidden sm:block">
             Manage and track your issued certificates.
           </p>
@@ -138,7 +138,7 @@ export default async function DashboardPage() {
       </div>
 
       <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
-        
+
 
 
         {/* Stats Grid */}
@@ -256,7 +256,7 @@ export default async function DashboardPage() {
         ) : (
           /* Visual Widgets Subgrid */
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            
+
             {/* Left Column: Recent Activity Table */}
             <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 lg:col-span-2 space-y-5">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
@@ -264,8 +264,8 @@ export default async function DashboardPage() {
                   <h4 className="text-sm font-bold text-zinc-900">Recent Certificates Activity</h4>
                   <p className="text-xs text-zinc-500 mt-0.5">Realtime view of recently issued certificates.</p>
                 </div>
-                <Link 
-                  href="/issued-docs" 
+                <Link
+                  href="/issued-docs"
                   className="text-xs text-brand-600 hover:text-brand-700 font-bold flex items-center gap-1"
                 >
                   View All <ArrowRight size={12} />
@@ -297,8 +297,8 @@ export default async function DashboardPage() {
                         </td>
                         <td className="py-3">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0
-                            ${act.status === 'SENT' 
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
+                            ${act.status === 'SENT'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                               : act.status === 'FAILED'
                                 ? 'bg-red-50 text-red-700 border-red-100'
                                 : 'bg-blue-50 text-blue-700 border-blue-100'
@@ -319,7 +319,7 @@ export default async function DashboardPage() {
 
             {/* Right Column: Analytics Cards */}
             <div className="space-y-6">
-              
+
               {/* Deliverability Health Card */}
               <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 space-y-4">
                 <div>
@@ -383,7 +383,7 @@ export default async function DashboardPage() {
                             <span className="text-zinc-400 font-normal shrink-0">{evt.count} certs ({sharePct}%)</span>
                           </div>
                           <div className="w-full bg-zinc-100 h-1.5 rounded-full overflow-hidden">
-                            <div 
+                            <div
                               className="bg-brand-500 h-full rounded-full transition-all duration-500"
                               style={{ width: `${sharePct}%` }}
                             />

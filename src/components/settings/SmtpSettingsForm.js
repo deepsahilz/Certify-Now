@@ -24,7 +24,7 @@ export default function SmtpSettingsForm({ emailConfig, handleChange }) {
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden animate-in fade-in duration-200">
-      <div className="border-b border-zinc-100 bg-zinc-50/50 px-6 py-2 flex items-center justify-end">
+      <div className="border-b border-zinc-100 bg-zinc-50/50 px-4 sm:px-6 py-2.5 flex items-center justify-end">
         {/* <div className="flex items-center gap-3">
           <div className="p-2 bg-brand-100 rounded-lg shrink-0">
             <Server className="text-brand-600" size={18} />
@@ -44,7 +44,7 @@ export default function SmtpSettingsForm({ emailConfig, handleChange }) {
         </button>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>

@@ -42,30 +42,31 @@ export default function DesignTemplatesPage() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
-        <div>
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-lg font-bold text-zinc-900 leading-tight">Design Templates</h1>
-          <p className="text-xs text-zinc-500 font-medium">
+          <p className="text-xs text-zinc-500 font-medium hidden sm:block">
             Manage your certificate designs and visual layouts.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer shrink-0"
           >
             <Plus size={16} />
-            New Design
+            <span className="hidden sm:inline">New Design</span>
+            <span className="sm:hidden">New</span>
           </button>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-7xl mx-auto flex-1">
+      <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1">
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid md:grid-cols-4 grid-cols-2 gap-2 sm:gap-5">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="bg-white rounded-2xl border border-zinc-200 animate-pulse">
-                <div className="bg-zinc-100 h-50" />
+                <div className="bg-zinc-100 h-20" />
                 <div className="p-4 space-y-2">
                   <div className="h-3 bg-zinc-100 rounded-full w-3/4" />
                   <div className="h-2.5 bg-zinc-100 rounded-full w-1/2" />
@@ -74,7 +75,7 @@ export default function DesignTemplatesPage() {
             ))}
           </div>
         ) : templates.length === 0 ? (
-          <div className="bg-white rounded-2xl p-24 text-center border border-zinc-200 shadow-sm">
+          <div className="bg-white rounded-2xl py-16 px-6 sm:p-24 text-center border border-zinc-200 shadow-sm">
             <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-6">
               <PenTool size={24} className="text-brand-600" />
             </div>
@@ -91,7 +92,7 @@ export default function DesignTemplatesPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-5">
             {templates.map((t) => (
               <TemplateCard key={t.id} template={t} onDelete={handleDelete} onEdit={handleEditClick} />
             ))}

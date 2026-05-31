@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { 
-  Mail, 
-  Plus, 
-  Edit3, 
-  Trash2, 
-  Eye, 
-  Loader2, 
-  Lock 
+import {
+  Mail,
+  Plus,
+  Edit3,
+  Trash2,
+  Eye,
+  Loader2,
+  Lock
 } from 'lucide-react'
 import api from '@/lib/axios'
 import Modal from '@/components/Modal'
@@ -19,7 +19,7 @@ export default function EmailTemplatesPage() {
   const [templates, setTemplates] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  
+
   // Preview Modal state
   const [previewTemplate, setPreviewTemplate] = useState(null)
   const [smtpSettings, setSmtpSettings] = useState(null)
@@ -51,7 +51,7 @@ export default function EmailTemplatesPage() {
 
   const handleDelete = async (id, name) => {
     if (!confirm(`Are you sure you want to delete the email template "${name}"?`)) return
-    
+
     try {
       await api.delete(`/api/email-templates/${id}`)
       setTemplates(templates.filter(t => t.id !== id))
@@ -72,25 +72,26 @@ export default function EmailTemplatesPage() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Email Templates</h1>
-          <p className="text-xs text-zinc-500 font-medium">
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-sm md:text-lg font-bold text-zinc-900 leading-tight">Email Templates</h1>
+          <p className="text-xs text-zinc-500 font-medium hidden sm:block">
             Customize the email invitations sent to your certificate recipients.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button 
+        <div className="flex items-center gap-3 shrink-0">
+          <button
             onClick={() => router.push('/email-templates/new')}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm shrink-0 cursor-pointer"
           >
             <Plus size={16} />
-            New Email
+            <span className="hidden sm:inline">New Email Template</span>
+            <span className="sm:hidden">New</span>
           </button>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-7xl mx-auto flex-1">
+      <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1">
         {loading && templates.length === 0 ? (
           <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
             <Loader2 size={28} className="animate-spin text-brand-600" />
@@ -107,21 +108,19 @@ export default function EmailTemplatesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {templates.map((template) => {
                 const isSystemDefault = template.id === 'default'
-                
+
                 return (
-                  <div 
-                    key={template.id} 
-                    className={`bg-white rounded-2xl border border-zinc-200 p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-all duration-200 flex flex-col justify-between relative group ${
-                      isSystemDefault ? 'border-brand-200 bg-gradient-to-tr from-white to-brand-50/10' : ''
-                    }`}
+                  <div
+                    key={template.id}
+                    className={`bg-white rounded-2xl border border-zinc-200 p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-all duration-200 flex flex-col justify-between relative group ${isSystemDefault ? 'border-brand-200 bg-gradient-to-tr from-white to-brand-50/10' : ''
+                      }`}
                   >
                     <div className="flex items-start gap-4">
                       {/* Icon */}
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
-                        isSystemDefault 
-                          ? 'bg-brand-50 border-brand-200 text-brand-600' 
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${isSystemDefault
+                          ? 'bg-brand-50 border-brand-200 text-brand-600'
                           : 'bg-zinc-50 border-zinc-200 text-zinc-600'
-                      }`}>
+                        }`}>
                         <Mail size={18} />
                       </div>
 
@@ -197,11 +196,11 @@ export default function EmailTemplatesPage() {
           {previewTemplate && (
             <div className="flex flex-col max-h-[75vh]">
               {/* Email Client Layout inside modal */}
-              <div className="p-6 overflow-y-auto space-y-4">
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
                 <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 space-y-1.5">
                   <div className="grid grid-cols-12 text-xs">
-                    <span className="col-span-2 text-zinc-400 font-semibold">From:</span>
-                    <span className="col-span-10 text-zinc-700 font-semibold">
+                    <span className="col-span-3 sm:col-span-2 text-zinc-400 font-semibold">From:</span>
+                    <span className="col-span-9 sm:col-span-10 text-zinc-700 font-semibold truncate">
                       {smtpSettings?.fromEmail ? (
                         `${smtpSettings.fromName} <${smtpSettings.fromEmail}>`
                       ) : (
@@ -210,12 +209,12 @@ export default function EmailTemplatesPage() {
                     </span>
                   </div>
                   <div className="grid grid-cols-12 text-xs">
-                    <span className="col-span-2 text-zinc-400 font-semibold">To:</span>
-                    <span className="col-span-10 text-zinc-700">john.doe@example.com</span>
+                    <span className="col-span-3 sm:col-span-2 text-zinc-400 font-semibold">To:</span>
+                    <span className="col-span-9 sm:col-span-10 text-zinc-700 truncate">john.doe@example.com</span>
                   </div>
                   <div className="grid grid-cols-12 text-xs border-t border-zinc-100 pt-2 mt-2">
-                    <span className="col-span-2 text-zinc-400 font-semibold">Subject:</span>
-                    <span className="col-span-10 text-zinc-900 font-bold">
+                    <span className="col-span-3 sm:col-span-2 text-zinc-400 font-semibold">Subject:</span>
+                    <span className="col-span-9 sm:col-span-10 text-zinc-900 font-bold truncate">
                       {resolvePlaceholders(previewTemplate.subject)}
                     </span>
                   </div>
@@ -244,7 +243,7 @@ export default function EmailTemplatesPage() {
               </div>
 
               {/* Modal Footer */}
-              <div className="px-6 py-4 bg-zinc-50 border-t border-zinc-200 flex justify-end">
+              <div className="px-4 sm:px-6 py-3 sm:py-4 bg-zinc-50 border-t border-zinc-200 flex justify-end">
                 <button
                   onClick={() => setPreviewTemplate(null)}
                   className="bg-zinc-900 text-white rounded-full px-5 py-2 text-xs font-semibold hover:bg-zinc-800 transition-colors shadow-sm cursor-pointer"

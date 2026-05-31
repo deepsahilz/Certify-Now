@@ -113,50 +113,51 @@ export default function SettingsPage() {
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-white border-b border-zinc-200">
-        <div className="px-6 py-4 flex items-center justify-between">
-          <div>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <h1 className="text-xl font-bold text-zinc-950 tracking-tight">Settings</h1>
-            <p className="text-xs text-zinc-500 font-medium mt-0.5">
+            <p className="text-xs text-zinc-500 font-medium mt-0.5 hidden sm:block">
               Manage your account and platform preferences.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {activeTab === 'profile' ? (
               <button
                 onClick={handleSaveProfile}
                 disabled={saving || loading || !profile.name.trim()}
-                className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed justify-center cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed justify-center cursor-pointer shrink-0"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                {saving ? 'Saving...' : 'Save Profile'}
+                <span className="hidden sm:inline">{saving ? 'Saving...' : 'Save Profile'}</span>
+                <span className="sm:hidden">{saving ? 'Saving...' : 'Save'}</span>
               </button>
             ) : (
               <button
                 onClick={handleSave}
                 disabled={saving || loading}
-                className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm disabled:opacity-50 justify-center cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm disabled:opacity-50 justify-center cursor-pointer shrink-0"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                {saving ? 'Verifying...' : 'Verify & Save'}
+                <span className="hidden sm:inline">{saving ? 'Verifying...' : 'Verify & Save'}</span>
+                <span className="sm:hidden">{saving ? 'Verifying...' : 'Save'}</span>
               </button>
             )}
           </div>
         </div>
 
         {/* Tab Sub-navigation */}
-        <div className="px-6 flex gap-6 text-sm border-t border-zinc-100">
+        <div className="px-4 sm:px-6 flex gap-4 sm:gap-6 text-xs sm:text-sm border-t border-zinc-100 overflow-x-auto whitespace-nowrap scrollbar-none">
           <button
             onClick={() => {
               setActiveTab('profile')
               setError('')
               setSuccess('')
             }}
-            className={`pb-3 pt-3 font-semibold border-b-2 transition-all cursor-pointer relative ${activeTab === 'profile'
+            className={`pb-3 pt-3 font-semibold border-b-2 transition-all cursor-pointer relative shrink-0 ${activeTab === 'profile'
               ? 'border-brand-600 text-brand-600'
               : 'border-transparent text-zinc-500 hover:text-zinc-800'
               }`}
           >
-
             Profile Settings
             {activeTab === 'profile' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600 rounded-full" />
@@ -168,7 +169,7 @@ export default function SettingsPage() {
               setError('')
               setSuccess('')
             }}
-            className={`pb-3 pt-3 font-semibold border-b-2 transition-all cursor-pointer relative ${activeTab === 'email'
+            className={`pb-3 pt-3 font-semibold border-b-2 transition-all cursor-pointer relative shrink-0 ${activeTab === 'email'
               ? 'border-brand-600 text-brand-600'
               : 'border-transparent text-zinc-500 hover:text-zinc-800'
               }`}
@@ -181,7 +182,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-4xl mx-auto space-y-6 pb-20 flex-1">
+      <main className="p-4 sm:p-8 w-full max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-20 flex-1">
         {/* Status messages */}
         {(error || success) && (
           <div className="animate-in fade-in slide-in-from-top-2 duration-200">
@@ -206,7 +207,7 @@ export default function SettingsPage() {
           </div>
         ) : activeTab === 'profile' ? (
           /* Profile Settings */
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-zinc-200 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl p-4 sm:p-8 shadow-sm border border-zinc-200 animate-in fade-in duration-200">
             {/* <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-100">
               <div className="p-2 bg-brand-100 rounded-lg">
                 <User className="text-brand-600" size={20} />

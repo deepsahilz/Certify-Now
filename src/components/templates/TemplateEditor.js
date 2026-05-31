@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Save, Loader2, ChevronLeft, Undo2, Redo2, AlertTriangle } from 'lucide-react'
+import { Save, Loader2, ChevronLeft, Undo2, Redo2, AlertTriangle, Layers, X } from 'lucide-react'
 import api from '@/lib/axios'
 import FieldPanel from './FieldPanel'
 import PropertiesToolbar from './PropertiesToolbar'
@@ -20,6 +20,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
   const [selectedField, setSelectedField] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [isFieldPanelOpen, setIsFieldPanelOpen] = useState(false)
 
   // Undo / Redo History State
   const [past, setPast] = useState([])
@@ -295,19 +296,19 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
   return (
     <div className="flex flex-col w-full h-screen overflow-hidden bg-zinc-100">
       {/* Top bar */}
-      <div className=" top-0 left-64 right-0 z-20 bg-white border-b border-zinc-200 px-6 py-1.5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => router.push('/design-templates')}
-            className="text-zinc-600 hover:text-zinc-900 transition-colors"
+            className="text-zinc-600 hover:text-zinc-900 transition-colors shrink-0"
           >
             <ChevronLeft size={20} />
           </button>
-          <h1 className="text-base font-bold text-zinc-900">{templateName}</h1>
+          <h1 className="text-base font-bold text-zinc-900 truncate max-w-[120px] sm:max-w-none">{templateName}</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Undo/Redo Controls */}
-          <div className="flex items-center border-r border-zinc-200 pr-3 mr-1 gap-1">
+          <div className="flex items-center border-r border-zinc-200 pr-2 sm:pr-3 mr-1 gap-1">
             <button
               onClick={undo}
               disabled={past.length === 0}
@@ -326,30 +327,43 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
             </button>
           </div>
 
-          {saveError && <span className="text-xs text-red-600 font-medium">{saveError}</span>}
+          {/* Mobile toggle sidebar */}
+          <button
+            onClick={() => setIsFieldPanelOpen(!isFieldPanelOpen)}
+            className="p-1.5 md:hidden text-zinc-600 hover:bg-zinc-100 rounded-md transition-all relative shrink-0"
+            title="Toggle Field Panel"
+          >
+            <Layers size={18} />
+            {fields.length > 0 && (
+              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-brand-600 border-2 border-white rounded-full" />
+            )}
+          </button>
+
+          {saveError && <span className="text-xs text-red-600 font-medium hidden sm:inline">{saveError}</span>}
           <button
             onClick={save}
             disabled={saving || !canvasReady}
-            className="flex items-center gap-2 bg-brand-600 cursor-pointer text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 cursor-pointer text-white rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all disabled:opacity-50 shrink-0"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-            {saving ? 'Saving…' : 'Save Template'}
+            <span className="hidden sm:inline">{saving ? 'Saving…' : 'Save Template'}</span>
+            <span className="sm:hidden">{saving ? 'Saving…' : 'Save'}</span>
           </button>
         </div>
       </div>
 
-      <div className='flex flex-1 overflow-hidden'>
+      <div className="flex flex-1 overflow-hidden relative">
         {/* Center column: Toolbar + Canvas */}
-        <div className="flex-1  flex flex-col bg-zinc-100 relative">
+        <div className="flex-1 flex flex-col bg-zinc-100 relative overflow-hidden">
 
           {/* Properties Toolbar */}
-          <div className="h-11 bg-white border-b border-zinc-200 flex items-center px-6 shadow-sm z-10 flex-shrink-0 w-full">
+          <div className="h-11 bg-white border-b border-zinc-200 flex items-center px-4 sm:px-6 shadow-sm z-10 flex-shrink-0 w-full overflow-x-auto whitespace-nowrap scrollbar-none">
             <PropertiesToolbar selectedFieldData={selectedFieldData} updateField={updateField} onManualSnapshot={saveStateToHistory} />
           </div>
 
           {/* Canvas scroll area */}
           <div
-            className="flex-1 overflow-auto flex items-start justify-center p-12 relative"
+            className="flex-1 overflow-auto flex items-start justify-center p-4 sm:p-12 relative"
             onClick={(e) => {
               if (e.target === e.currentTarget && fabricRef.current) {
                 fabricRef.current.discardActiveObject()
@@ -375,18 +389,42 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
           </div>
         </div>
 
-        {/* Right panel */}
-        <FieldPanel
-          fields={fields}
-          selectedFieldId={selectedField}
-          defaultPlaceholders={DEFAULT_PLACEHOLDERS}
-          onAdd={addField}
-          onUpdate={updateField}
-          onRemove={removeField}
-          onSelect={setSelectedField}
-        />
-      </div>
+        {/* Mobile Backdrop Overlay */}
+        {isFieldPanelOpen && (
+          <div
+            className="fixed inset-0 z-25 bg-zinc-950/40 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
+            onClick={() => setIsFieldPanelOpen(false)}
+          />
+        )}
 
+        {/* Right panel */}
+        <div className={`
+          fixed inset-y-0 right-0 z-30 transform transition-transform duration-300 bg-white border-l border-zinc-200 w-72 flex flex-col h-full
+          md:relative md:translate-x-0 md:z-0 md:h-auto
+          ${isFieldPanelOpen ? 'translate-x-0' : 'translate-x-full md:translate-x-0'}
+        `}>
+          {/* Mobile close button drawer header */}
+          <div className="md:hidden flex items-center justify-between px-5 py-3.5 border-b border-zinc-150 bg-zinc-50 shrink-0">
+            <span className="text-xs font-bold text-zinc-700 uppercase tracking-wider">Field Panel Options</span>
+            <button
+              onClick={() => setIsFieldPanelOpen(false)}
+              className="p-1 rounded-md hover:bg-zinc-200 text-zinc-500 hover:text-zinc-800 transition-colors"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <FieldPanel
+            fields={fields}
+            selectedFieldId={selectedField}
+            defaultPlaceholders={DEFAULT_PLACEHOLDERS}
+            onAdd={addField}
+            onUpdate={updateField}
+            onRemove={removeField}
+            onSelect={setSelectedField}
+          />
+        </div>
+      </div>
     </div>
   )
 }

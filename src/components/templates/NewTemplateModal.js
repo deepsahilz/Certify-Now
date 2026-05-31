@@ -87,7 +87,7 @@ export default function NewTemplateModal({ isOpen, onClose }) {
       padding={false}
       maxWidth="max-w-lg"
     >
-      <form onSubmit={handleSubmit} className="p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div>
           <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">
             Template Name
@@ -113,7 +113,7 @@ export default function NewTemplateModal({ isOpen, onClose }) {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 flex flex-col items-center justify-center text-center transition-colors ${
+              className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 sm:p-10 flex flex-col items-center justify-center text-center transition-colors ${
                 dragging ? 'border-brand-400 bg-brand-50' : 'border-zinc-200 hover:border-zinc-400 bg-zinc-50'
               }`}
             >
@@ -162,10 +162,15 @@ export default function NewTemplateModal({ isOpen, onClose }) {
           <button
             type="submit"
             disabled={loading || !file || !name.trim()}
-            className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 text-white rounded-full text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-2.5 bg-brand-600 text-white rounded-full text-xs sm:text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {loading && <Loader2 size={15} className="animate-spin" />}
-            {loading ? 'Creating…' : 'Continue to Editor →'}
+            {loading ? 'Creating…' : (
+              <>
+                <span className="hidden sm:inline">Continue to Editor →</span>
+                <span className="sm:hidden">Continue</span>
+              </>
+            )}
           </button>
         </div>
       </form>

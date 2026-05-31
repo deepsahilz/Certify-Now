@@ -57,12 +57,12 @@ export default function IssueDocsModal({
         {/* Method selection */}
         <div className="space-y-2">
           <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Recipient Add Method</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {/* Manual Entry */}
             <button
               type="button"
               onClick={() => setSelectedMethod('manual')}
-              className={`group relative w-full h-32 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+              className={`group relative w-full h-28 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
                   ${selectedMethod === 'manual'
                   ? 'border-brand-500 shadow-md shadow-brand-500/15'
                   : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}
@@ -91,7 +91,7 @@ export default function IssueDocsModal({
             <button
               type="button"
               onClick={() => setSelectedMethod('excel')}
-              className={`group relative w-full h-32 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+              className={`group relative w-full h-28 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
                   ${selectedMethod === 'excel'
                   ? 'border-brand-500 shadow-md shadow-brand-500/15'
                   : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}

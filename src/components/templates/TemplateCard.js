@@ -83,14 +83,14 @@ export default function TemplateCard({ template, onDelete, onEdit }) {
       </button>
 
       {/* Footer */}
-      <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+      <div className="px-4 py-2 md:py-2.5 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 flex items-center gap-2">
           <ImageIcon size={20} className="text-zinc-500 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] capitalize font-semibold text-zinc-900 truncate leading-snug">
               {template.name}
             </p>
-            <p className="text-[11.5px] text-zinc-400  font-medium">
+            <p className="text-[11.5px] text-nowrap text-zinc-400  font-medium">
               Edited {relativeTime}
             </p>
           </div>

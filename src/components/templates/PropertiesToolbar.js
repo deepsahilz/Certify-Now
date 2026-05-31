@@ -30,9 +30,9 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
   const currentFont = selectedFieldData.fontFamily || 'OpenSans'
 
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex items-center gap-4 sm:gap-6 shrink-0">
       {/* Font Family */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Font</span>
         <div className="relative" ref={dropdownRef}>
           <button
@@ -68,12 +68,12 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
         </div>
       </div>
 
-      <div className="w-px h-6 bg-zinc-200" />
+      <div className="w-px h-6 bg-zinc-200 shrink-0" />
 
       {/* Font Size */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Size</span>
-        <div className="flex items-center border border-zinc-300 rounded-md bg-white  overflow-hidden focus-within:border-brand-500 transition-colors">
+        <div className="flex items-center border border-zinc-300 rounded-md bg-white overflow-hidden focus-within:border-brand-500 transition-colors">
           <button
             onClick={() => updateField(selectedFieldData.id, { fontSize: Math.max(8, (selectedFieldData.fontSize || 24) - 1) })}
             className="px-1 py-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-colors border-r border-zinc-200"
@@ -98,10 +98,10 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
         </div>
       </div>
 
-      <div className="w-px h-6 bg-zinc-200" />
+      <div className="w-px h-6 bg-zinc-200 shrink-0" />
 
       {/* Color Picker */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Color</span>
         <input
           type="color"
@@ -112,10 +112,10 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
         />
       </div>
 
-      <div className="w-px h-6 bg-zinc-200" />
+      <div className="w-px h-6 bg-zinc-200 shrink-0" />
 
       {/* Text Style (Disabled for now) */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         <button disabled className="p-1.5 rounded-md text-zinc-300 cursor-not-allowed transition-colors" title="Bold (Coming soon)">
           <Bold size={16} />
         </button>
@@ -127,10 +127,10 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
         </button>
       </div>
 
-      <div className="w-px h-6 bg-zinc-200" />
+      <div className="w-px h-6 bg-zinc-200 shrink-0" />
 
       {/* Alignment */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         {[
           { val: 'left', icon: <AlignLeft size={16} /> },
           { val: 'center', icon: <AlignCenter size={16} /> },

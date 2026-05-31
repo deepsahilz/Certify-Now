@@ -107,7 +107,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
       </button>
 
       {/* Footer */}
-      <div className="px-4 pb-1 pt-2.5  md:py-2.5 flex w-full items-center justify-between gap-2  ">
+      <div className="px-4 pb-1 pt-2.5   flex w-full items-center justify-between gap-2  ">
         <div className='flex gap-2 items-center'>
           <svg
             xmlns="http://www.w3.org/2000/svg"

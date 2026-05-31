@@ -114,7 +114,7 @@ export default function EmailTemplateEditor({
       {/* Editor Form - 7 Cols */}
       <div className="lg:col-span-7 space-y-6">
         <form id="email-template-form" onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
+          <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h3 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
               <Mail size={16} className="text-brand-600" />
               {initialData ? 'Edit Email Template' : 'New Email Template'}

@@ -45,16 +45,18 @@ export default function useTemplateCanvas({ assetPath, existingFields, savedWidt
       const page = await pdfDoc.getPage(1)
 
       const headerHeight = 100
-      const padding = 100
-      const sidePanelWidth = 350
+      const padding = 24 // reduced padding on mobile for tighter fit
+      const isMobile = window.innerWidth < 768
+      const sidebarWidth = isMobile ? 0 : 256
+      const sidePanelWidth = isMobile ? 0 : 288
 
-      const availableWidth = window.innerWidth - 256 - sidePanelWidth - padding
-      const availableHeight = window.innerHeight - headerHeight - padding
+      const availableWidth = Math.max(280, window.innerWidth - sidebarWidth - sidePanelWidth - padding)
+      const availableHeight = Math.max(300, window.innerHeight - headerHeight - padding)
 
       const baseViewport = page.getViewport({ scale: 1 })
       const scaleX = availableWidth / baseViewport.width
       const scaleY = availableHeight / baseViewport.height
-      const fittingScale = Math.min(scaleX, scaleY, 1.5)
+      const fittingScale = Math.max(0.1, Math.min(scaleX, scaleY, 1.5))
 
       const viewport = page.getViewport({ scale: fittingScale })
       const renderMultiplier = 2.5
