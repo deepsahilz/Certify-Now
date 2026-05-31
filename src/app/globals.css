@@ -53,20 +53,7 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Sohne';
-  src: url('/fonts/TestSohneBreit-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Sohne';
-  src: url('/fonts/TestSohneBreit-Black.otf') format('opentype');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* Sohne is now loaded natively via Next.js next/font/local in layout.js to prevent production URL resolution failures. */
 
 @font-face {
   font-family: 'Rational';
@@ -126,7 +113,7 @@
 
   /* Font Families */
   --font-sans: 'OpenAISans', 'Gellix', system-ui, sans-serif;
-  --font-display: 'Sohne', 'Rational', sans-serif;
+  --font-display: var(--font-sohne), 'Rational', sans-serif;
   --font-mono: 'Mono', monospace;
   --font-satoshi: 'Satoshi', sans-serif;
   --font-opensans: 'OpenSans', 'Open Sans', sans-serif;

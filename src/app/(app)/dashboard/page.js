@@ -125,7 +125,7 @@ export default async function DashboardPage() {
             Manage and track your issued certificates.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        {/* <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/issued-docs/new"
             className="flex items-center gap-1.5 bg-brand-600 text-white rounded-full px-3.5 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer animate-in fade-in duration-200 shrink-0"
@@ -134,7 +134,7 @@ export default async function DashboardPage() {
             <span className="sm:hidden">Issue</span>
             <span className="hidden sm:inline">Issue Certificates</span>
           </Link>
-        </div>
+        </div> */}
       </div>
 
       <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
