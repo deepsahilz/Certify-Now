@@ -11,7 +11,7 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-zinc-100 p-4">
       <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm border border-zinc-200">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl font-bold text-zinc-900">Sign Up</h1>
+          <h1 className="text-3xl font-display font-bold text-zinc-900">Sign Up</h1>
           <p className="text-sm text-zinc-500 mt-2">Create your account to start</p>
         </div>
 

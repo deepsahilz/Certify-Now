@@ -18,8 +18,8 @@ const sohne = localFont({
 })
 
 export const metadata = {
-  title: 'CertifyNow V2',
-  description: 'Premium Certificate Management System',
+  title: 'CertifyNow',
+  description: 'Premium Certificate Issuance & Management System',
 }
 
 export default function RootLayout({ children }) {

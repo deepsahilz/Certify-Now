@@ -182,7 +182,7 @@ export default function NewDocTemplatePage() {
                 <p className="text-sm text-zinc-600 font-medium">No design templates yet.</p>
                 <button
                   type="button"
-                  onClick={() => router.push('/design-templates/new')}
+                  onClick={() => router.push('/design-templates')}
                   className="text-xs text-brand-600 font-semibold hover:underline"
                 >
                   Create one first →
