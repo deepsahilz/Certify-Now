@@ -52,7 +52,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
     >
       {/* Preview area — clickable to edit */}
       <button
-        // onClick={() => router.push(`/doc-templates/${docTemplate.id}/edit`)}
+        // onClick={() => router.push(`/event-templates/${docTemplate.id}/edit`)}
         className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-t-2xl"
         aria-label={`Edit ${docTemplate.name}`}
       >
@@ -149,7 +149,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
                 onClick={(e) => {
                   e.stopPropagation()
                   setShowMenu(false)
-                  router.push(`/doc-templates/${docTemplate.id}/edit`)
+                  router.push(`/event-templates/${docTemplate.id}/edit`)
                 }}
                 className="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 flex items-center gap-2 cursor-pointer transition-colors"
               >

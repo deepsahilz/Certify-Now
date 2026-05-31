@@ -37,7 +37,7 @@ export default function DocTemplatesPage() {
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={() => router.push('/doc-templates/new')}
+            onClick={() => router.push('/event-templates/new')}
             className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
           >
             <Plus size={16} />
@@ -69,7 +69,7 @@ export default function DocTemplatesPage() {
               Create an event template to bundle a design and email layout into a reusable blueprint.
             </p>
             <button
-              onClick={() => router.push('/doc-templates/new')}
+              onClick={() => router.push('/event-templates/new')}
               className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 mx-auto cursor-pointer"
             >
               <Plus size={16} />

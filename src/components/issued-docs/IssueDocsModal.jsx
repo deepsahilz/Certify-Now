@@ -146,7 +146,7 @@ export default function IssueDocsModal({
                     <div className="px-4 py-4 text-center text-xs text-zinc-400 font-medium">
                       No event templates available.{' '}
                       <Link
-                        href="/doc-templates/new"
+                        href="/event-templates/new"
                         className="text-brand-600 hover:text-brand-700 underline font-bold transition-colors cursor-pointer"
                       >
                         Create one first!

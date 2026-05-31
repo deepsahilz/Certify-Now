@@ -83,7 +83,7 @@ export default function EditDocTemplatePage() {
         designTemplateId: selectedDesignId,
         emailTemplateId: selectedEmailId === 'default' ? null : selectedEmailId,
       })
-      router.push('/doc-templates')
+      router.push('/event-templates')
     } catch (err) {
       setError(err?.response?.data?.error ?? 'Something went wrong. Please try again.')
       setSaving(false)
@@ -127,7 +127,7 @@ export default function EditDocTemplatePage() {
           </button>
           <button
             type="submit"
-            form="doc-template-form"
+            form="event-template-form"
             disabled={saving}
             className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
@@ -144,7 +144,7 @@ export default function EditDocTemplatePage() {
       </div>
 
       <main className="p-8 w-full max-w-3xl mx-auto flex-1">
-        <form id="doc-template-form" onSubmit={handleSubmit} className="space-y-8">
+        <form id="event-template-form" onSubmit={handleSubmit} className="space-y-8">
 
           {/* ── Event Info ── */}
           <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">

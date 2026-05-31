@@ -41,7 +41,7 @@ export default async function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <Link
-            href="/doc-templates/new"
+            href="/event-templates/new"
             className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer animate-in fade-in duration-200"
           >
             <Plus size={16} />
