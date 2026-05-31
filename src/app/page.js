@@ -201,7 +201,7 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
                 <Library size={14} />
-                Doc Templates
+                Event Templates
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
                 <PenTool size={14} />
@@ -237,7 +237,7 @@ export default function Home() {
                 <div className="grid grid-cols-3 gap-4">
                   <div className="bg-white border border-zinc-200/60 rounded-xl p-4 shadow-sm flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Templates</p>
+                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Events</p>
                       <p className="text-xl font-bold text-zinc-950 mt-1">4</p>
                     </div>
                     <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600">

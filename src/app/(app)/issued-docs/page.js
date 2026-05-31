@@ -207,7 +207,7 @@ export default function IssuedDocsPage() {
             <Search size={18} className="text-zinc-400 mr-2 flex-shrink-0" />
             <input
               type="text"
-              placeholder="Search by recipient or template..."
+              placeholder="Search by recipient or event..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full text-sm text-zinc-900 placeholder-zinc-400 bg-transparent border-none outline-none"

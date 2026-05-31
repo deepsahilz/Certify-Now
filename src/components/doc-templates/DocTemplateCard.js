@@ -36,7 +36,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
       onDelete(docTemplate.id)
       setShowDeleteModal(false)
     } catch {
-      alert('Failed to delete doc template.')
+      alert('Failed to delete event template.')
       setDeleting(false)
     }
   }
@@ -154,7 +154,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
                 className="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <Edit3 size={13} className="text-zinc-400" />
-                Edit Template
+                Edit Event
               </button>
               <button
                 onClick={(e) => {
@@ -177,7 +177,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDelete}
-        title="Delete Doc Template"
+        title="Delete Event Template"
         message={`Are you sure you want to delete "${docTemplate.name}"? This action cannot be undone.`}
         loading={deleting}
       />

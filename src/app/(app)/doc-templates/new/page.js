@@ -90,7 +90,7 @@ export default function NewDocTemplatePage() {
             <ChevronLeft size={20} />
           </button>
           <div>
-            <h1 className="text-lg font-bold text-zinc-900 leading-tight">New Doc Template</h1>
+            <h1 className="text-lg font-bold text-zinc-900 leading-tight">New Event Template</h1>
             <p className="text-xs text-zinc-500 font-medium">
               Give your event a name, pick a design template, and save.
             </p>
@@ -117,7 +117,7 @@ export default function NewDocTemplatePage() {
                 Saving…
               </>
             ) : (
-              'Create Doc Template'
+              'Create Event Template'
             )}
           </button>
         </div>

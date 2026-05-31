@@ -120,7 +120,7 @@ export default function WizardStep2Recipients({
 
         <div className="bg-zinc-50/70 border-t border-zinc-200 px-6 py-4 flex items-center justify-between text-xs text-zinc-500">
           <span className="font-semibold">{readyCount} Recipient(s) ready</span>
-          <span>All columns generated dynamically from Doc Template</span>
+          <span>All columns generated dynamically from Event Template</span>
         </div>
       </div>
 

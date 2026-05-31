@@ -38,7 +38,7 @@ export default function IssueDocsModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Issue Credentials"
-      subtitle="Configure recipient format and template blueprint."
+      subtitle="Configure recipient format and event template blueprint."
       padding={false}
       maxWidth="max-w-lg"
     >
@@ -119,9 +119,9 @@ export default function IssueDocsModal({
           </div>
         </div>
 
-        {/* Doc Template Dropdown */}
+        {/* Event Template Dropdown */}
         <div className="space-y-1.5">
-          <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Doc Template</span>
+          <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Event Template</span>
           {loadingDocTemplates ? (
             <div className="h-12 bg-zinc-100 animate-pulse rounded-xl" />
           ) : (
@@ -135,7 +135,7 @@ export default function IssueDocsModal({
                 {selectedTemplate ? (
                   <span className="font-semibold text-zinc-950">{selectedTemplate.name}</span>
                 ) : (
-                  <span className="text-zinc-600">Select a doc template blueprint...</span>
+                  <span className="text-zinc-600">Select an event template blueprint...</span>
                 )}
                 <ChevronDown size={16} className={`text-zinc-400 transition-transform ${isOpenDropdown ? 'rotate-180' : ''}`} />
               </button>
@@ -144,7 +144,7 @@ export default function IssueDocsModal({
                 <div className="absolute z-30 left-0 right-0 mt-2 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden max-h-56 overflow-y-auto py-1 animate-in fade-in slide-in-from-top-2 duration-200">
                   {docTemplates.length === 0 ? (
                     <div className="px-4 py-4 text-center text-xs text-zinc-400 font-medium">
-                      No templates available.{' '}
+                      No event templates available.{' '}
                       <Link
                         href="/doc-templates/new"
                         className="text-brand-600 hover:text-brand-700 underline font-bold transition-colors cursor-pointer"

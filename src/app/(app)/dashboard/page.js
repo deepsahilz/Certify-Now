@@ -55,7 +55,7 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
             <div>
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Total Templates</h3>
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Total Events</h3>
               <p className="text-3xl font-bold text-zinc-900">{templatesCount}</p>
             </div>
             <div className="p-3.5 bg-indigo-50 rounded-xl text-indigo-600">
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
             </div>
             <h4 className="text-base font-semibold text-zinc-900 mb-2">No certificates issued yet</h4>
             <p className="text-sm text-zinc-700 font-medium mb-8 max-w-xs mx-auto">
-              Ready to distribute certificates? Create templates and start issuing them to your recipients.
+              Ready to distribute certificates? Create event templates and start issuing them to your recipients.
             </p>
             <Link
               href="/issued-docs"

@@ -133,7 +133,7 @@ function NewIssueDocsPageContent() {
         setLoadingDoc(false)
       })
       .catch(() => {
-        alert('Failed to load doc template details.')
+        alert('Failed to load event template details.')
         router.push('/issued-docs')
       })
   }, [docTemplateId, selectedDocId, step, router])
@@ -318,7 +318,7 @@ function NewIssueDocsPageContent() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Loader2 size={32} className="animate-spin text-brand-600" />
-        <p className="text-sm text-zinc-500 font-semibold">Loading template metadata...</p>
+        <p className="text-sm text-zinc-500 font-semibold">Loading event template metadata...</p>
       </div>
     )
   }

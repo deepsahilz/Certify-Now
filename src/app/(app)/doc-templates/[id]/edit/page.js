@@ -60,7 +60,7 @@ export default function EditDocTemplatePage() {
           setLoadingDoc(false)
         })
         .catch((err) => {
-          setError(err?.response?.data?.error || 'Failed to load document template.')
+          setError(err?.response?.data?.error || 'Failed to load event template.')
           setLoadingDoc(false)
         })
     }
@@ -110,7 +110,7 @@ export default function EditDocTemplatePage() {
             <ChevronLeft size={20} />
           </button>
           <div>
-            <h1 className="text-lg font-bold text-zinc-900 leading-tight">Edit Doc Template</h1>
+            <h1 className="text-lg font-bold text-zinc-900 leading-tight">Edit Event Template</h1>
             <p className="text-xs text-zinc-500 font-medium">
               Update your event name, pick a different design template, and save.
             </p>
