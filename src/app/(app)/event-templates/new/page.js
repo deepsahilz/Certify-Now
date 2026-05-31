@@ -81,26 +81,26 @@ export default function NewDocTemplatePage() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => router.back()}
-            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer shrink-0"
           >
             <ChevronLeft size={20} />
           </button>
-          <div>
-            <h1 className="text-lg font-bold text-zinc-900 leading-tight">New Event Template</h1>
-            <p className="text-xs text-zinc-500 font-medium">
+          <div className="min-w-0">
+            <h1 className="text-sm md:text-lg font-bold text-zinc-900 leading-tight truncate">New Event Template</h1>
+            <p className="text-xs text-zinc-500 font-medium hidden sm:block">
               Give your event a name, pick a design template, and save.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => router.back()}
-            className="btn-secondary px-5 py-2 cursor-pointer"
+            className="border rounded-full border-zinc-300 text-zinc-600 px-2.5 md:px-4 py-1.5 cursor-pointer text-xs sm:text-sm shrink-0"
             disabled={saving}
           >
             Cancel
@@ -109,7 +109,7 @@ export default function NewDocTemplatePage() {
             type="submit"
             form="event-template-form"
             disabled={saving}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-3 sm:px-6 py-2 text-xs sm:text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {saving ? (
               <>
@@ -117,17 +117,20 @@ export default function NewDocTemplatePage() {
                 Saving…
               </>
             ) : (
-              'Create Event Template'
+              <>
+                <span className="hidden sm:inline">Save Event Template</span>
+                <span className="sm:hidden">Save</span>
+              </>
             )}
           </button>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-3xl mx-auto flex-1">
-        <form id="event-template-form" onSubmit={handleSubmit} className="space-y-8">
+      <main className="p-4 sm:p-8 w-full max-w-3xl mx-auto flex-1">
+        <form id="event-template-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
 
           {/* ── Event Info ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h3 className="text-sm font-semibold text-zinc-900">Event Info</h3>
 
             <div className="space-y-1.5">
@@ -155,13 +158,13 @@ export default function NewDocTemplatePage() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief description of the event or certificate batch…"
                 rows={3}
-                className="input-default w-full resize-none py-2.5 h-auto"
+                className="input-default w-full resize-none py-2.5 min-h-30 h-auto"
               />
             </div>
           </section>
 
           {/* ── Design Template Picker ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900">Design Template</h3>
               <p className="text-xs text-zinc-500 mt-0.5">Select the certificate layout to use for this event.</p>
@@ -231,7 +234,7 @@ export default function NewDocTemplatePage() {
           </section>
 
           {/* ── Email Template Picker ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900">Email Template</h3>
               <p className="text-xs text-zinc-500 mt-0.5">Select the email layout that will be sent with this certificate.</p>
@@ -246,7 +249,7 @@ export default function NewDocTemplatePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {emailTemplates.map((et) => {
                   const isSelected = selectedEmailId === et.id
-                  
+
                   return (
                     <button
                       key={et.id}
@@ -258,9 +261,9 @@ export default function NewDocTemplatePage() {
                           : 'border-zinc-200 bg-white hover:border-zinc-300'
                         }`}
                     >
-                      <Mail 
-                        size={18} 
-                        className={`shrink-0 mt-0.5 ${isSelected ? 'text-brand-600' : 'text-zinc-400'}`} 
+                      <Mail
+                        size={18}
+                        className={`shrink-0 mt-0.5 ${isSelected ? 'text-brand-600' : 'text-zinc-400'}`}
                       />
                       <div className="min-w-0 flex-1 pr-4">
                         <p className="text-xs font-semibold text-zinc-900 truncate">

@@ -42,12 +42,12 @@ export default function WizardStep2Recipients({
             <thead>
               <tr className="bg-zinc-50/70 border-b border-zinc-200 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                 <th className="py-4 px-5 w-12 text-center">#</th>
-                <th className="py-4 px-4 w-[25%]">Recipient Name <span className="text-red-500">*</span></th>
-                <th className="py-4 px-4 w-[30%]">Recipient Email <span className="text-zinc-400 font-normal lowercase">(optional)</span></th>
+                <th className="py-4 px-4 w-[25%] min-w-[180px]">Recipient Name <span className="text-red-500">*</span></th>
+                <th className="py-4 px-4 w-[30%] min-w-[220px]">Recipient Email <span className="text-zinc-400 font-normal lowercase">(optional)</span></th>
 
                 {/* Pre-generated custom field columns */}
                 {customKeys.map((key) => (
-                  <th key={key} className="py-4 px-4">
+                  <th key={key} className="py-4 px-4 min-w-[150px]">
                     {key.replace('[', '').replace(']', '')}
                   </th>
                 ))}
@@ -118,9 +118,9 @@ export default function WizardStep2Recipients({
           </table>
         </div>
 
-        <div className="bg-zinc-50/70 border-t border-zinc-200 px-6 py-4 flex items-center justify-between text-xs text-zinc-500">
-          <span className="font-semibold">{readyCount} Recipient(s) ready</span>
-          <span>All columns generated dynamically from Event Template</span>
+        <div className="bg-zinc-50/70 border-t border-zinc-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
+          <span className="font-semibold text-center sm:text-left">{readyCount} Recipient(s) ready</span>
+          <span className="text-center sm:text-right">All columns generated dynamically from Event Template</span>
         </div>
       </div>
 

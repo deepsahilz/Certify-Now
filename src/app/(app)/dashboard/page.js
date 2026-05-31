@@ -118,58 +118,59 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100/50">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
+      <div className="relative md:sticky md:top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-zinc-900 leading-tight">Dashboard</h1>
-          <p className="text-xs text-zinc-500 font-medium">
+          <p className="text-xs text-zinc-500 font-medium hidden sm:block">
             Manage and track your issued certificates.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/issued-docs/new"
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer animate-in fade-in duration-200"
+            className="flex items-center gap-1.5 bg-brand-600 text-white rounded-full px-3.5 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer animate-in fade-in duration-200 shrink-0"
           >
-            <Plus size={16} />
-            Issue Certificates
+            <Plus size={14} className="sm:w-4 sm:h-4" />
+            <span className="sm:hidden">Issue</span>
+            <span className="hidden sm:inline">Issue Certificates</span>
           </Link>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-7xl mx-auto flex-1 space-y-8 animate-in fade-in duration-200">
+      <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
         
 
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
-            <div>
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Total Events</h3>
-              <p className="text-3xl font-bold text-zinc-900">{templatesCount}</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-zinc-200 flex items-center justify-between min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-2">Total Events</h3>
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 leading-none">{templatesCount}</p>
               <p className="text-[10px] text-zinc-400 font-semibold mt-1">blueprints mapped</p>
             </div>
-            <div className="p-3.5 bg-indigo-50 rounded-xl text-indigo-600">
-              <Library size={24} />
+            <div className="p-2.5 sm:p-3.5 bg-indigo-50 rounded-xl text-indigo-600 shrink-0">
+              <Library size={20} className="sm:w-6 sm:h-6" />
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
-            <div>
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Issued Certificates</h3>
-              <p className="text-3xl font-bold text-zinc-900">{issuedCount}</p>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-zinc-200 flex items-center justify-between min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-2">Issued Certificates</h3>
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 leading-none">{issuedCount}</p>
               <p className="text-[10px] text-zinc-400 font-semibold mt-1">total generated credentials</p>
             </div>
-            <div className="p-3.5 bg-emerald-50 rounded-xl text-emerald-600">
-              <Award size={24} />
+            <div className="p-2.5 sm:p-3.5 bg-emerald-50 rounded-xl text-emerald-600 shrink-0">
+              <Award size={20} className="sm:w-6 sm:h-6" />
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-zinc-200 flex items-center justify-between">
-            <div>
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Active Recipients</h3>
-              <p className="text-3xl font-bold text-zinc-900">{activeRecipientsCount}</p>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-zinc-200 flex items-center justify-between min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1 sm:mb-2">Active Recipients</h3>
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 leading-none">{activeRecipientsCount}</p>
               <p className="text-[10px] text-zinc-400 font-semibold mt-1">unique certified users</p>
             </div>
-            <div className="p-3.5 bg-amber-50 rounded-xl text-amber-600">
-              <Users size={24} />
+            <div className="p-2.5 sm:p-3.5 bg-amber-50 rounded-xl text-amber-600 shrink-0">
+              <Users size={20} className="sm:w-6 sm:h-6" />
             </div>
           </div>
         </div>
@@ -276,7 +277,7 @@ export default async function DashboardPage() {
                   <thead>
                     <tr className="text-zinc-500 font-bold border-b border-zinc-100 pb-2 uppercase tracking-wider text-[10px]">
                       <th className="py-2.5">Recipient</th>
-                      <th className="py-2.5">Event Template</th>
+                      <th className="py-2.5 hidden sm:table-cell">Event Template</th>
                       <th className="py-2.5">Status</th>
                       <th className="py-2.5 text-right">Time</th>
                     </tr>
@@ -284,15 +285,18 @@ export default async function DashboardPage() {
                   <tbody className="divide-y divide-zinc-50 font-medium">
                     {recentActivity.map((act) => (
                       <tr key={act.id} className="hover:bg-zinc-50/50 transition-colors">
-                        <td className="py-3">
-                          <p className="font-semibold text-zinc-900">{act.recipientName}</p>
-                          <p className="text-[10px] text-zinc-400">{act.recipientEmail}</p>
+                        <td className="py-3 pr-2 min-w-0">
+                          <p className="font-semibold text-zinc-900 truncate">{act.recipientName}</p>
+                          <p className="text-[10px] text-zinc-400 truncate">{act.recipientEmail}</p>
+                          <p className="text-[10px] text-brand-600 font-semibold sm:hidden mt-0.5 truncate">
+                            {act.docTemplate?.name || 'Deleted Event'}
+                          </p>
                         </td>
-                        <td className="py-3 text-zinc-600">
+                        <td className="py-3 text-zinc-600 hidden sm:table-cell truncate max-w-[200px]">
                           {act.docTemplate?.name || 'Deleted Event'}
                         </td>
                         <td className="py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0
                             ${act.status === 'SENT' 
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
                               : act.status === 'FAILED'
@@ -303,7 +307,7 @@ export default async function DashboardPage() {
                             {act.status}
                           </span>
                         </td>
-                        <td className="py-3 text-right text-zinc-400 font-normal">
+                        <td className="py-3 text-right text-zinc-400 font-normal shrink-0">
                           {formatRelativeTime(act.createdAt)}
                         </td>
                       </tr>

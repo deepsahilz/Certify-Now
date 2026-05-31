@@ -43,7 +43,7 @@ export default function IssueDocsModal({
       maxWidth="max-w-lg"
     >
       {/* Modal Body */}
-      <div className="p-6 space-y-6">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
         {!loadingSmtpCheck && !smtpConfigured && (
           <div className="bg-amber-50/60 border border-amber-100 text-amber-800 rounded-xl p-3.5 text-xs leading-relaxed flex items-start gap-2.5">
             <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={14} />
@@ -57,12 +57,12 @@ export default function IssueDocsModal({
         {/* Method selection */}
         <div className="space-y-2">
           <span className="block text-xs font-semibold text-zinc-700 tracking-wide">Recipient Add Method</span>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Manual Entry */}
             <button
               type="button"
               onClick={() => setSelectedMethod('manual')}
-              className={`group relative w-full h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+              className={`group relative w-full h-32 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
                   ${selectedMethod === 'manual'
                   ? 'border-brand-500 shadow-md shadow-brand-500/15'
                   : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}
@@ -91,7 +91,7 @@ export default function IssueDocsModal({
             <button
               type="button"
               onClick={() => setSelectedMethod('excel')}
-              className={`group relative w-full h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
+              className={`group relative w-full h-32 sm:h-42 rounded-xl overflow-hidden border-2 text-left transition-all cursor-pointer flex flex-col justify-end
                   ${selectedMethod === 'excel'
                   ? 'border-brand-500 shadow-md shadow-brand-500/15'
                   : 'border-zinc-200 hover:border-zinc-300 hover:shadow-md'}`}
@@ -146,7 +146,7 @@ export default function IssueDocsModal({
                     <div className="px-4 py-4 text-center text-xs text-zinc-400 font-medium">
                       No event templates available.{' '}
                       <Link
-                        href="/event-templates/new"
+                      href="/event-templates/new"
                         className="text-brand-600 hover:text-brand-700 underline font-bold transition-colors cursor-pointer"
                       >
                         Create one first!
@@ -180,7 +180,7 @@ export default function IssueDocsModal({
       </div>
 
       {/* Modal Footer */}
-      <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-zinc-100 bg-zinc-50/50">
+      <div className="flex items-center justify-end gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-zinc-100 bg-zinc-50/50">
         <button onClick={onClose} className="btn-secondary px-5 py-2 text-sm font-semibold">Cancel</button>
         <button
           onClick={handleContinue}

@@ -101,26 +101,26 @@ export default function EditDocTemplatePage() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => router.back()}
-            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer shrink-0"
           >
             <ChevronLeft size={20} />
           </button>
-          <div>
-            <h1 className="text-lg font-bold text-zinc-900 leading-tight">Edit Event Template</h1>
-            <p className="text-xs text-zinc-500 font-medium">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold text-zinc-900 leading-tight truncate">Edit Event Template</h1>
+            <p className="text-xs text-zinc-500 font-medium hidden sm:block">
               Update your event name, pick a different design template, and save.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => router.back()}
-            className="btn-secondary px-5 py-2 cursor-pointer"
+            className="btn-secondary px-4 sm:px-5 py-2 cursor-pointer text-xs sm:text-sm shrink-0"
             disabled={saving}
           >
             Cancel
@@ -129,7 +129,7 @@ export default function EditDocTemplatePage() {
             type="submit"
             form="event-template-form"
             disabled={saving}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {saving ? (
               <>
@@ -137,13 +137,16 @@ export default function EditDocTemplatePage() {
                 Saving…
               </>
             ) : (
-              'Save Changes'
+              <>
+                <span className="hidden sm:inline">Save Changes</span>
+                <span className="sm:hidden">Save</span>
+              </>
             )}
           </button>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-3xl mx-auto flex-1 space-y-6">
+      <main className="p-4 sm:p-8 w-full max-w-3xl mx-auto flex-1 space-y-4 sm:space-y-6">
         
         {/* Warning Alert Banner */}
         <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-xs leading-relaxed flex items-start gap-3 shadow-xs">
@@ -154,10 +157,10 @@ export default function EditDocTemplatePage() {
           </div>
         </div>
 
-        <form id="event-template-form" onSubmit={handleSubmit} className="space-y-8">
+        <form id="event-template-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
 
           {/* ── Event Info ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h3 className="text-sm font-semibold text-zinc-900">Event Info</h3>
 
             <div className="space-y-1.5">
@@ -191,7 +194,7 @@ export default function EditDocTemplatePage() {
           </section>
 
           {/* ── Design Template Picker ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900">Design Template</h3>
               <p className="text-xs text-zinc-500 mt-0.5">Select the certificate layout to use for this event.</p>
@@ -279,7 +282,7 @@ export default function EditDocTemplatePage() {
           </section>
 
           {/* ── Email Template Picker ── */}
-          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+          <section className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3 sm:space-y-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900">Email Template</h3>
               <p className="text-xs text-zinc-500 mt-0.5">Select the email layout that will be sent with this certificate.</p>

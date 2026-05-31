@@ -184,26 +184,26 @@ export default function IssuedDocsPage() {
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Issued Certificates</h1>
-          <p className="text-xs text-zinc-500 font-medium">
+          <h1 className="text-sm md:text-lg font-bold text-zinc-900 leading-tight">Issued Certificates</h1>
+          <p className="text-xs mt-1 text-zinc-500 font-medium">
             View, track, and manage all your generated recipient certificates.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
+            className="flex text-nowrap items-center gap-2 bg-brand-600 text-white rounded-xl md:rounded-full px-3 md:px-5 py-2 text-xs md:text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
           >
-            <Plus size={16} />
-            Issue Certificates
+            <Plus size={16} className='-mt-[2px]' />
+            Issue New
           </button>
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-7xl mx-auto flex-1">
+      <main className="px-4 md:px-8 py-4 w-full max-w-7xl mx-auto flex-1">
         {/* Toolbar / Search */}
         {docs.length > 0 && (
-          <div className="mb-6 flex items-center max-w-md bg-white rounded-xl border border-zinc-200 shadow-sm px-3.5 py-2">
+          <div className="mb-2 md:mb-6 flex items-center max-w-md bg-white rounded-xl border border-zinc-200 shadow-sm px-3.5 py-2">
             <Search size={18} className="text-zinc-400 mr-2 flex-shrink-0" />
             <input
               type="text"
@@ -262,21 +262,21 @@ export default function IssuedDocsPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="bg-zinc-50/70 border-b border-zinc-200 text-xs font-bold text-zinc-500 uppercase tracking-wider">
-                    <th className="py-4 px-6">Recipient</th>
-                    <th className="py-4 px-6">Event / Template</th>
-                    <th className="py-4 px-6">Status</th>
-                    <th className="py-4 px-6">Issued Date</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
+                  <tr className="bg-zinc-50/70 border-b text-nowrap border-zinc-200 text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                    <th className="py-3 md:py-4 px-6">Recipient</th>
+                    <th className="py-3 md:py-4 px-6">Event / Template</th>
+                    <th className="py-3 md:py-4 px-6">Status</th>
+                    <th className="py-3 md:py-4 px-6">Issued Date</th>
+                    <th className="py-3 md:py-4 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-sm">
                   {filteredDocs.map((doc) => (
                     <tr key={doc.id} className="hover:bg-zinc-50/50 transition-colors">
                       {/* Recipient */}
-                      <td className="py-4 px-6">
+                      <td className="py-2 md:py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 bg-zinc-100 rounded-full flex items-center justify-center text-zinc-600 font-semibold border border-zinc-200">
+                          <div className="w-7 h-7 md:w-9 md:h-9 bg-zinc-100 rounded-full flex items-center justify-center text-zinc-600 font-semibold border border-zinc-200">
                             {doc.recipientName ? doc.recipientName.charAt(0).toUpperCase() : '?'}
                           </div>
                           <div>
@@ -287,7 +287,7 @@ export default function IssuedDocsPage() {
                       </td>
 
                       {/* Event / Template */}
-                      <td className="py-4 px-6">
+                      <td className="py-2 md:py-4 px-6">
                         <div className="min-w-0">
                           <p className="font-semibold text-zinc-700">
                             {doc.docTemplate?.name}
@@ -301,7 +301,7 @@ export default function IssuedDocsPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-6">
+                      <td className="py-2 md:py-4 px-6">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border
                           ${doc.status === 'SENT'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
@@ -318,7 +318,7 @@ export default function IssuedDocsPage() {
                       </td>
 
                       {/* Date */}
-                      <td className="py-4 px-6 text-zinc-500 font-medium whitespace-nowrap">
+                      <td className="py-2 md:py-4 px-6 text-zinc-500 font-medium whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Calendar size={13} className="text-zinc-400" />
                           {new Date(doc.createdAt).toLocaleDateString('en-US', {
@@ -330,7 +330,7 @@ export default function IssuedDocsPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-4 px-6 text-right whitespace-nowrap">
+                      <td className="py-2 md:py-4 px-6 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleDownload(doc)}
                           disabled={downloadingId === doc.id}
@@ -341,7 +341,9 @@ export default function IssuedDocsPage() {
                           ) : (
                             <Download size={13} />
                           )}
-                          Download
+                          <span className='hidden md:block'>
+                            Download
+                          </span>
                         </button>
 
                         {doc.status === 'SENT' ? (
@@ -368,7 +370,7 @@ export default function IssuedDocsPage() {
                             ) : (
                               <Mail size={13} className="text-blue-500" />
                             )}
-                            Send Email
+                            Send
                           </button>
                         )}
                       </td>
@@ -408,7 +410,7 @@ export default function IssuedDocsPage() {
             <p className="text-sm text-zinc-500 mb-6 leading-relaxed">
               Recipient <strong className="text-zinc-800">{promptDoc.recipientName}</strong> does not have an email address associated. Please enter one to send the certificate.
             </p>
-            
+
             <form onSubmit={handlePromptSubmit} className="space-y-5">
               <div>
                 <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wide mb-1.5">
@@ -430,7 +432,7 @@ export default function IssuedDocsPage() {
                   <p className="text-xs text-red-500 font-semibold mt-1 px-1">{emailInputError}</p>
                 )}
               </div>
-              
+
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"

@@ -326,21 +326,21 @@ function NewIssueDocsPageContent() {
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
       {/* Top Bar */}
-      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={goBack}
-            className="p-1.5 hover:bg-zinc-100 rounded-lg transition-colors cursor-pointer text-zinc-500 hover:text-zinc-900 disabled:opacity-50"
+            className="p-1.5 hover:bg-zinc-100 rounded-lg transition-colors cursor-pointer text-zinc-500 hover:text-zinc-900 disabled:opacity-50 shrink-0"
             disabled={saving}
             title={step === 1 ? 'Cancel' : step === 2 && startedFromParams.current ? 'Cancel Issuing' : 'Back'}
           >
             <ChevronLeft size={20} />
           </button>
-          <div>
-            <h1 className="text-sm font-bold text-zinc-900 leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold text-zinc-900 leading-tight truncate">
               {step === 1 ? 'Issue Credentials' : step === 2 ? 'Add Recipients' : 'Preview Documents'}
             </h1>
-            <p className="text-xs text-zinc-500 font-medium">
+            <p className="text-xs text-zinc-500 font-medium truncate max-w-[150px] sm:max-w-none">
               {step === 1
                 ? 'Configure recipient format and blueprint.'
                 : step === 2
@@ -349,13 +349,14 @@ function NewIssueDocsPageContent() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {step === 2 && (
             <button
               onClick={nextStep}
-              className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer shrink-0"
             >
-              Next: Preview
+              <span className="hidden sm:inline">Next: Preview</span>
+              <span className="sm:hidden">Next</span>
               <ArrowRight size={14} />
             </button>
           )}
@@ -364,10 +365,11 @@ function NewIssueDocsPageContent() {
               <button
                 onClick={() => handleIssueSubmit(false)}
                 disabled={!!saving}
-                className="flex items-center gap-2 bg-white text-zinc-700 border border-zinc-200 rounded-full px-5 py-2 text-sm font-medium hover:bg-zinc-50 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 bg-white text-zinc-700 border border-zinc-200 rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-zinc-50 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {saving === 'generate' && <Loader2 size={14} className="animate-spin" />}
-                Generate Only
+                <span className="hidden sm:inline">Generate Only</span>
+                <span className="sm:hidden">Generate</span>
               </button>
               <button
                 onClick={() => {
@@ -378,17 +380,18 @@ function NewIssueDocsPageContent() {
                   }
                 }}
                 disabled={!!saving}
-                className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 bg-brand-600 text-white rounded-full px-4 sm:px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {saving === 'email' && <Loader2 size={14} className="animate-spin" />}
-                Issue & Send
+                <span className="hidden sm:inline">Issue & Send</span>
+                <span className="sm:hidden">Issue</span>
               </button>
             </>
           )}
         </div>
       </div>
 
-      <main className="px-10 py-5 w-full  mx-auto flex-1 flex flex-col">
+      <main className="px-4 sm:px-10 py-4 sm:py-5 w-full mx-auto flex-1 flex flex-col">
         {/* ── STEP 1: CONFIGURE ISSUING (FALLBACK MODAL) ── */}
         {step === 1 && (
           <IssueDocsModal

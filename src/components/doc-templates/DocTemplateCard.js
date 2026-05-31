@@ -58,7 +58,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
       >
         {/* Preview */}
         <div
-          className="relative bg-zinc-400 overflow-hidden rounded-t-lg h-40 border-b border-zinc-100 p-7 flex items-center justify-center"
+          className="relative bg-zinc-400 overflow-hidden rounded-t-lg h-30 md:h-40 border-b border-zinc-100 p-14 md:p-7 flex items-center justify-center"
           style={{
             backgroundImage: "url('/images/pattern (1).jpg')",
             backgroundSize: 'cover',
@@ -107,7 +107,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
       </button>
 
       {/* Footer */}
-      <div className="px-4 py-2.5 flex w-full items-center justify-between gap-2  ">
+      <div className="px-4 pb-1 pt-2.5  md:py-2.5 flex w-full items-center justify-between gap-2  ">
         <div className='flex gap-2 items-center'>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -125,8 +125,8 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
               </p>
             </div>
             {/* Bottom Metadata & Badges */}
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[11px] text-zinc-400 font-medium shrink-0">
+            <div className="flex  items-center gap-2 md:mt-1">
+              <span className="text-[11px] text-zinc-400 text-nowrap font-medium shrink-0">
                 Edited {relativeTime}
               </span>
               <span className="text-zinc-300 select-none">•</span>
