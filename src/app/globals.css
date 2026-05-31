@@ -228,3 +228,12 @@ body {
 .gradient-text {
   color: #111827; /* No more gradients as per minimal styleguide, using solid for now */
 }
+
+/* Hide scrollbars for Chrome, Safari, Edge, Firefox, IE */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

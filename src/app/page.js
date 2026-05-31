@@ -20,7 +20,9 @@ import {
   Sparkles,
   ArrowRight,
   PenTool,
-  CheckCircle2
+  CheckCircle2,
+  Menu,
+  X
 } from 'lucide-react'
 
 function FAQItem({ question, answer }) {
@@ -51,6 +53,7 @@ function FAQItem({ question, answer }) {
 
 export default function Home() {
   const [mockView, setMockView] = useState('dashboard') // 'dashboard' | 'editor'
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const faqs = [
     {
@@ -78,7 +81,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 font-sans selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden">
       {/* Sticky Header / Navbar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 px-6 py-4 flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 bg-brand-600 rounded-xl flex items-center justify-center shadow-sm">
@@ -97,18 +100,78 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <Link
               href="/login"
-              className="text-sm font-semibold text-zinc-600 hover:text-zinc-950 px-4 py-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
+              className="hidden sm:inline-block text-sm font-semibold text-zinc-600 hover:text-zinc-950 px-4 py-2 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
             >
               Sign In
             </Link>
             <Link
               href="/signup"
-              className="bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm shadow-brand-500/10 cursor-pointer"
+              className="hidden sm:inline-block bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-brand-700 transition-all shadow-sm shadow-brand-500/10 cursor-pointer"
             >
               Get Started
             </Link>
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-2 text-zinc-600 hover:text-zinc-950 rounded-lg hover:bg-zinc-100/80 transition-colors cursor-pointer"
+              aria-label="Toggle menu"
+            >
+              {isMobileMenuOpen ? <X size={20} className="stroke-[2.5]" /> : <Menu size={20} className="stroke-[2.5]" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Menu Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="absolute top-[69px] left-0 right-0 bg-white border-b border-zinc-200 shadow-lg px-6 py-6 md:hidden flex flex-col gap-5 animate-in fade-in slide-in-from-top-4 duration-200">
+            <nav className="flex flex-col gap-4">
+              <a
+                href="#features"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-base font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
+              >
+                Features
+              </a>
+              <a
+                href="#demo"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-base font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
+              >
+                Interactive Demo
+              </a>
+              <a
+                href="#workflow"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-base font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
+              >
+                How it Works
+              </a>
+              <a
+                href="#faq"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-base font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
+              >
+                FAQs
+              </a>
+            </nav>
+            <hr className="border-zinc-100" />
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full text-center py-3 text-sm font-semibold text-zinc-600 hover:text-zinc-950 hover:bg-zinc-50 border border-zinc-200 rounded-full transition-all cursor-pointer"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full text-center py-3 text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 rounded-full transition-all shadow-sm cursor-pointer"
+              >
+                Get Started
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero Section */}
@@ -123,7 +186,7 @@ export default function Home() {
           Introducing CertifyNow V2
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-950 font-display leading-[1.1] max-w-4xl mx-auto">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-950 font-display leading-[1.1] max-w-4xl mx-auto">
           Design, Issue, and Automate <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Beautiful Credentials</span>
         </h1>
@@ -178,195 +241,198 @@ export default function Home() {
             </button>
           </div>
         </div>
-
-        {/* Dashboard Mockup Screen */}
-        <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xl overflow-hidden min-h-[460px] flex flex-col md:flex-row transition-all duration-300">
+        {/* Mockup Desktop Web View Container (Fully responsive percent-based layout) */}
+        <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xl overflow-hidden min-h-[360px] sm:min-h-[460px] flex flex-row transition-all duration-300">
 
           {/* Mock Sidebar */}
-          <div className="w-full md:w-56 bg-zinc-50 border-r border-zinc-200/80 p-4 flex flex-col gap-6">
-            <div className="flex items-center gap-2 px-2">
-              <div className="w-7 h-7 bg-brand-600 rounded-lg flex items-center justify-center">
+          <div className="w-12 sm:w-56 bg-zinc-50 border-r border-zinc-200/80 p-2 sm:p-4 flex flex-col gap-4 sm:gap-6 shrink-0 transition-all duration-300">
+            <div className="flex items-center gap-2 px-1 sm:px-2">
+              <div className="w-7 h-7 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
                 <Award size={14} className="text-white" />
               </div>
-              <span className="text-sm font-bold text-zinc-900">CertifyNow</span>
+              <span className="hidden sm:inline text-sm font-bold text-zinc-900 truncate">CertifyNow</span>
             </div>
 
             <div className="space-y-1">
-              <div className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg ${mockView === 'dashboard' ? 'bg-brand-50 border border-brand-100 text-brand-700' : 'text-zinc-600'}`}>
-                <LayoutDashboard size={14} />
-                Dashboard
+              <div className={`flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg cursor-default justify-center sm:justify-start ${mockView === 'dashboard' ? 'bg-brand-50 border border-brand-100 text-brand-700' : 'text-zinc-600'}`}>
+                <LayoutDashboard size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Dashboard</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
-                <FileCheck size={14} />
-                Issued Certificates
+              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
+                <FileCheck size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Issued Certificates</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
-                <Library size={14} />
-                Event Templates
+              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
+                <Library size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Event Templates</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
-                <PenTool size={14} />
-                Design Templates
+              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
+                <PenTool size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Design Templates</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
-                <Mail size={14} />
-                Email Templates
+              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
+                <Mail size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Email Templates</span>
               </div>
-              <div className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600 ${mockView === 'editor' ? 'bg-brand-50 border border-brand-100 text-brand-700' : ''}`}>
-                <Settings size={14} />
-                Settings
+              <div className={`flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start ${mockView === 'editor' ? 'bg-brand-50 border border-brand-100 text-brand-700' : ''}`}>
+                <Settings size={14} className="shrink-0" />
+                <span className="hidden sm:inline truncate">Settings</span>
               </div>
             </div>
           </div>
 
           {/* Mock Content Workspace */}
-          <div className="flex-1 bg-zinc-100/50 flex flex-col">
+          <div className="flex-1 bg-zinc-100/50 flex flex-col min-w-0">
             {mockView === 'dashboard' ? (
               /* DASHBOARD VIEW CONTENT */
-              <div className="p-6 space-y-6 flex-1 flex flex-col">
-                <div className="flex items-center justify-between border-b border-zinc-200/50 pb-4">
-                  <div>
-                    <h3 className="text-base font-bold text-zinc-950 leading-none">Dashboard</h3>
-                    <p className="text-[11px] text-zinc-400 mt-1 font-medium">Manage and track your issued certificates.</p>
+              <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 flex-1 flex flex-col min-w-0">
+                <div className="flex items-center justify-between border-b border-zinc-200/50 pb-3 sm:pb-4 gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-xs sm:text-base font-bold text-zinc-950 leading-none truncate">Dashboard</h3>
+                    <p className="text-[9px] sm:text-[11px] text-zinc-400 mt-1 font-medium truncate">Manage and track your issued certificates.</p>
                   </div>
-                  <div className="h-8 bg-brand-600 text-white rounded-full px-3.5 flex items-center justify-center text-xs font-semibold shadow-sm">
+                  <div className="h-7 sm:h-8 bg-brand-600 text-white rounded-full px-2.5 sm:px-3.5 flex items-center justify-center text-[10px] sm:text-xs font-semibold shadow-sm shrink-0">
                     + Issue New
                   </div>
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-white border border-zinc-200/60 rounded-xl p-4 shadow-sm flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Events</p>
-                      <p className="text-xl font-bold text-zinc-950 mt-1">4</p>
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                  <div className="bg-white border border-zinc-200/60 rounded-xl p-2 sm:p-4 shadow-sm flex items-center justify-between min-w-0">
+                    <div className="min-w-0">
+                      <p className="text-[8px] sm:text-[10px] font-bold text-zinc-400 uppercase tracking-wider truncate">Events</p>
+                      <p className="text-xs sm:text-xl font-bold text-zinc-950 mt-0.5 sm:mt-1">4</p>
                     </div>
-                    <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600">
+                    <div className="hidden sm:block p-2 bg-indigo-50 rounded-lg text-indigo-600 shrink-0">
                       <Library size={16} />
                     </div>
                   </div>
-                  <div className="bg-white border border-zinc-200/60 rounded-xl p-4 shadow-sm flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Issued</p>
-                      <p className="text-xl font-bold text-zinc-950 mt-1">1,248</p>
+                  <div className="bg-white border border-zinc-200/60 rounded-xl p-2 sm:p-4 shadow-sm flex items-center justify-between min-w-0">
+                    <div className="min-w-0">
+                      <p className="text-[8px] sm:text-[10px] font-bold text-zinc-400 uppercase tracking-wider truncate">Issued</p>
+                      <p className="text-xs sm:text-xl font-bold text-zinc-950 mt-0.5 sm:mt-1">1,248</p>
                     </div>
-                    <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+                    <div className="hidden sm:block p-2 bg-emerald-50 rounded-lg text-emerald-600 shrink-0">
                       <Award size={16} />
                     </div>
                   </div>
-                  <div className="bg-white border border-zinc-200/60 rounded-xl p-4 shadow-sm flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Recipients</p>
-                      <p className="text-xl font-bold text-zinc-950 mt-1">982</p>
+                  <div className="bg-white border border-zinc-200/60 rounded-xl p-2 sm:p-4 shadow-sm flex items-center justify-between min-w-0">
+                    <div className="min-w-0">
+                      <p className="text-[8px] sm:text-[10px] font-bold text-zinc-400 uppercase tracking-wider truncate">Recipients</p>
+                      <p className="text-xs sm:text-xl font-bold text-zinc-950 mt-0.5 sm:mt-1">982</p>
                     </div>
-                    <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
+                    <div className="hidden sm:block p-2 bg-amber-50 rounded-lg text-amber-600 shrink-0">
                       <Users size={16} />
                     </div>
                   </div>
                 </div>
 
                 {/* Recent Table list */}
-                <div className="bg-white border border-zinc-200/80 rounded-xl p-4 shadow-sm flex-1 flex flex-col">
-                  <h4 className="text-xs font-bold text-zinc-900 mb-3">Recent Issued Certificates</h4>
-                  <div className="space-y-3 flex-1 flex flex-col justify-center">
-                    <div className="flex items-center justify-between text-xs py-1 border-b border-zinc-100 pb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold">JC</div>
-                        <div>
-                          <p className="font-semibold text-zinc-950">Jane Cooper</p>
-                          <p className="text-[10px] text-zinc-400">jane@example.com</p>
+                <div className="bg-white border border-zinc-200/80 rounded-xl p-3 sm:p-4 shadow-sm flex-1 flex flex-col min-w-0">
+                  <h4 className="text-[10px] sm:text-xs font-bold text-zinc-900 mb-2 sm:mb-3">Recent Issued Certificates</h4>
+                  <div className="space-y-2 sm:space-y-3 flex-1 flex flex-col justify-center">
+                    <div className="flex items-center justify-between text-[10px] sm:text-xs py-1 sm:py-1.5 border-b border-zinc-100 pb-2 gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px] sm:text-xs shrink-0">JC</div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-zinc-950 truncate text-[9px] sm:text-xs">Jane Cooper</p>
+                          <p className="text-[8px] sm:text-[10px] text-zinc-400 truncate">jane@example.com</p>
                         </div>
                       </div>
-                      <span className="text-[10px] text-zinc-500 font-semibold">Certified React Developer</span>
-                      <span className="bg-green-100 text-green-700 font-bold text-[9px] px-2 py-0.5 rounded-full">ISSUED</span>
+                      <span className="hidden md:block text-[9px] sm:text-[10px] text-zinc-500 font-semibold truncate flex-1 max-w-[150px]">Certified React Developer</span>
+                      <span className="bg-green-100 text-green-700 font-bold text-[8px] sm:text-[9px] px-1.5 py-0.5 sm:px-2 rounded-full shrink-0">ISSUED</span>
                     </div>
-                    <div className="flex items-center justify-between text-xs py-1 border-b border-zinc-100 pb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold">AR</div>
-                        <div>
-                          <p className="font-semibold text-zinc-950">Alex Rivera</p>
-                          <p className="text-[10px] text-zinc-400">alex@example.com</p>
+                    <div className="flex items-center justify-between text-[10px] sm:text-xs py-1 sm:py-1.5 border-b border-zinc-100 pb-2 gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px] sm:text-xs shrink-0">AR</div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-zinc-950 truncate text-[9px] sm:text-xs">Alex Rivera</p>
+                          <p className="text-[8px] sm:text-[10px] text-zinc-400 truncate">alex@example.com</p>
                         </div>
                       </div>
-                      <span className="text-[10px] text-zinc-500 font-semibold">UI/UX Design Specialist</span>
-                      <span className="bg-green-100 text-green-700 font-bold text-[9px] px-2 py-0.5 rounded-full">ISSUED</span>
+                      <span className="hidden md:block text-[9px] sm:text-[10px] text-zinc-500 font-semibold truncate flex-1 max-w-[150px]">UI/UX Design Specialist</span>
+                      <span className="bg-green-100 text-green-700 font-bold text-[8px] sm:text-[9px] px-1.5 py-0.5 sm:px-2 rounded-full shrink-0">ISSUED</span>
                     </div>
-                    <div className="flex items-center justify-between text-xs py-1">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold">SC</div>
-                        <div>
-                          <p className="font-semibold text-zinc-950">Sarah Chen</p>
-                          <p className="text-[10px] text-zinc-400">sarah@example.com</p>
+                    <div className="flex items-center justify-between text-[10px] sm:text-xs py-1 gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px] sm:text-xs shrink-0">SC</div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-zinc-950 truncate text-[9px] sm:text-xs">Sarah Chen</p>
+                          <p className="text-[8px] sm:text-[10px] text-zinc-400 truncate">sarah@example.com</p>
                         </div>
                       </div>
-                      <span className="text-[10px] text-zinc-500 font-semibold">Python Core Foundations</span>
-                      <span className="bg-green-100 text-green-700 font-bold text-[9px] px-2 py-0.5 rounded-full">ISSUED</span>
+                      <span className="hidden md:block text-[9px] sm:text-[10px] text-zinc-500 font-semibold truncate flex-1 max-w-[150px]">Python Core Foundations</span>
+                      <span className="bg-green-100 text-green-700 font-bold text-[8px] sm:text-[9px] px-1.5 py-0.5 sm:px-2 rounded-full shrink-0">ISSUED</span>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
               /* EDITOR VIEW CONTENT */
-              <div className="flex-1 flex flex-col md:flex-row h-full">
+              <div className="flex-1 flex flex-row h-full min-w-0">
 
                 {/* Editor Sidebar */}
-                <div className="w-full md:w-48 bg-white border-r border-zinc-200/60 p-4 space-y-4 text-xs">
-                  <div>
-                    <p className="font-bold text-zinc-400 text-[10px] uppercase tracking-wider mb-2">Typography</p>
-                    <div className="border border-zinc-200 rounded-lg p-2 bg-zinc-50 font-semibold text-zinc-800">
-                      Satoshi Sans
+                <div className="w-14 sm:w-48 bg-white border-r border-zinc-200/60 p-2 sm:p-4 space-y-4 text-xs shrink-0 flex flex-col items-center sm:items-stretch">
+                  <div className="w-full">
+                    <p className="hidden sm:block font-bold text-zinc-400 text-[10px] uppercase tracking-wider mb-2">Typography</p>
+                    <div className="border border-zinc-200 rounded-lg p-1.5 sm:p-2 bg-zinc-50 font-semibold text-zinc-800 text-[9px] sm:text-xs text-center sm:text-left truncate">
+                      <span className="sm:hidden font-bold">T</span>
+                      <span className="hidden sm:inline">Satoshi Sans</span>
                     </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-zinc-400 text-[10px] uppercase tracking-wider mb-2">Drag & Drop Fields</p>
+                  <div className="w-full">
+                    <p className="hidden sm:block font-bold text-zinc-400 text-[10px] uppercase tracking-wider mb-2">Drag & Drop Fields</p>
                     <div className="space-y-1.5">
-                      <div className="border border-dashed border-brand-300 text-brand-700 bg-brand-50/50 rounded-lg p-2 font-semibold text-center hover:scale-[1.02] cursor-move transition-transform">
-                        [recipient_name]
+                      <div className="w-full border border-dashed border-brand-300 text-brand-700 bg-brand-50/50 rounded-lg p-1.5 sm:p-2 font-semibold text-center text-[9px] sm:text-xs truncate cursor-move hover:scale-[1.02] transition-transform">
+                        <span className="sm:hidden font-bold">[N]</span>
+                        <span className="hidden sm:inline">[recipient_name]</span>
                       </div>
-                      <div className="border border-dashed border-zinc-300 text-zinc-600 rounded-lg p-2 font-semibold text-center hover:scale-[1.02] cursor-move transition-transform">
-                        [recipient_course]
+                      <div className="w-full border border-dashed border-zinc-300 text-zinc-600 rounded-lg p-1.5 sm:p-2 font-semibold text-center text-[9px] sm:text-xs truncate cursor-move hover:scale-[1.02] transition-transform">
+                        <span className="sm:hidden font-bold">[C]</span>
+                        <span className="hidden sm:inline">[recipient_course]</span>
                       </div>
-                      <div className="border border-dashed border-zinc-300 text-zinc-600 rounded-lg p-2 font-semibold text-center hover:scale-[1.02] cursor-move transition-transform">
-                        [issue_date]
+                      <div className="w-full border border-dashed border-zinc-300 text-zinc-600 rounded-lg p-1.5 sm:p-2 font-semibold text-center text-[9px] sm:text-xs truncate cursor-move hover:scale-[1.02] transition-transform">
+                        <span className="sm:hidden font-bold">[D]</span>
+                        <span className="hidden sm:inline">[issue_date]</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Editor Canvas Area */}
-                <div className="flex-1 p-6 flex flex-col justify-center items-center bg-zinc-200/50 relative overflow-hidden">
+                <div className="flex-1 p-3 sm:p-6 flex flex-col justify-center items-center bg-zinc-200/50 relative overflow-hidden min-h-[300px]">
 
                   {/* Floating tooltip */}
-                  <div className="absolute top-8 left-8 bg-brand-600 text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-md flex items-center gap-1.5 animate-bounce">
-                    <Sparkles size={10} />
+                  <div className="absolute top-4 left-4 bg-brand-600 text-white rounded-lg px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[10px] font-bold shadow-md flex items-center gap-1 animate-bounce z-10">
+                    <Sparkles size={8} className="sm:w-2.5 sm:h-2.5" />
                     Drag to Position
                   </div>
 
                   {/* Certificate preview */}
-                  <div className="bg-white border-4 border-indigo-900 rounded-xl p-6 w-full max-w-[420px] aspect-[4/3] shadow-lg flex flex-col items-center justify-between text-center relative border-double">
-                    <div className="w-full flex items-center justify-between border-b border-zinc-100 pb-2">
-                      <span className="text-[7px] text-zinc-400 font-bold uppercase tracking-wider">CERTIFICATE NO. CN-49381</span>
-                      <span className="text-[7px] font-bold text-brand-600">CertifyNow</span>
+                  <div className="bg-white border-2 sm:border-4 border-indigo-900 rounded-xl p-2 sm:p-6 w-full max-w-[360px] md:max-w-[420px] aspect-[4/3] shadow-lg flex flex-col items-center justify-between text-center relative border-double my-auto">
+                    <div className="w-full flex items-center justify-between border-b border-zinc-100 pb-1 sm:pb-2">
+                      <span className="text-[5px] sm:text-[7px] text-zinc-400 font-bold uppercase tracking-wider">CERTIFICATE NO. CN-49381</span>
+                      <span className="text-[5px] sm:text-[7px] font-bold text-brand-600">CertifyNow</span>
                     </div>
 
-                    <div className="space-y-1.5 my-auto">
-                      <p className="text-[9px] font-bold tracking-widest text-zinc-400 uppercase">Certificate of Completion</p>
-                      <p className="text-[7px] text-zinc-500 font-semibold italic">This is proudly presented to</p>
-                      <h4 className="text-lg font-extrabold text-zinc-950 font-display border-b border-dashed border-brand-400 inline-block px-4 pb-0.5 leading-none">
+                    <div className="space-y-0.5 sm:space-y-1.5 my-auto">
+                      <p className="text-[6px] sm:text-[9px] font-bold tracking-widest text-zinc-400 uppercase">Certificate of Completion</p>
+                      <p className="text-[5px] sm:text-[7px] text-zinc-500 font-semibold italic">This is proudly presented to</p>
+                      <h4 className="text-[10px] sm:text-lg font-extrabold text-zinc-950 font-display border-b border-dashed border-brand-400 inline-block px-2 sm:px-4 pb-0.5 leading-none">
                         Jane Cooper
                       </h4>
-                      <p className="text-[7px] text-zinc-500 font-semibold max-w-[280px] leading-relaxed">
+                      <p className="text-[5px] sm:text-[7px] text-zinc-500 font-semibold max-w-[280px] leading-relaxed mx-auto">
                         for successfully completing the course specifications of <span className="font-bold text-indigo-950">Certified React Developer</span> training requirements.
                       </p>
                     </div>
 
-                    <div className="w-full flex items-end justify-between pt-2 border-t border-zinc-100 text-[6px] font-bold text-zinc-400">
+                    <div className="w-full flex items-end justify-between pt-1 sm:pt-2 border-t border-zinc-100 text-[4px] sm:text-[6px] font-bold text-zinc-400">
                       <div>
                         <p className="text-zinc-950 leading-none">David Miller</p>
                         <p className="mt-0.5 border-t border-zinc-200 pt-0.5 uppercase tracking-wide">Issuing Authority</p>
                       </div>
                       {/* Ribbon svg seal */}
-                      <div className="w-6 h-6 text-amber-500">
+                      <div className="w-4 h-4 sm:w-6 sm:h-6 text-amber-500">
                         <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
                           <polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9" />
                         </svg>
