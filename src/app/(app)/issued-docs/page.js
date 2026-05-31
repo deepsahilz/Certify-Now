@@ -184,7 +184,7 @@ export default function IssuedDocsPage() {
       {/* Top Bar */}
       <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Issued Documents</h1>
+          <h1 className="text-lg font-bold text-zinc-900 leading-tight">Issued Certificates</h1>
           <p className="text-xs text-zinc-500 font-medium">
             View, track, and manage all your generated recipient certificates.
           </p>
@@ -195,7 +195,7 @@ export default function IssuedDocsPage() {
             className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-5 py-2 text-sm font-medium hover:bg-brand-700 transition-all shadow-sm cursor-pointer"
           >
             <Plus size={16} />
-            Issue Docs
+            Issue Certificates
           </button>
         </div>
       </div>
@@ -239,9 +239,9 @@ export default function IssuedDocsPage() {
             <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-6">
               <FileCheck size={24} className="text-brand-600" />
             </div>
-            <h4 className="text-base font-semibold text-zinc-900 mb-2">No documents issued yet</h4>
+            <h4 className="text-base font-semibold text-zinc-900 mb-2">No certificates issued yet</h4>
             <p className="text-sm text-zinc-700 font-medium mb-8 max-w-xs mx-auto">
-              Ready to distribute certificates? Generate customized documents for your recipients now.
+              Ready to distribute certificates? Generate customized certificates for your recipients now.
             </p>
             <button
               onClick={() => setIsModalOpen(true)}

@@ -197,7 +197,7 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
                 <FileCheck size={14} />
-                Issued Docs
+                Issued Certificates
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-zinc-600">
                 <Library size={14} />
@@ -229,7 +229,7 @@ export default function Home() {
                     <p className="text-[11px] text-zinc-400 mt-1 font-medium">Manage and track your issued certificates.</p>
                   </div>
                   <div className="h-8 bg-brand-600 text-white rounded-full px-3.5 flex items-center justify-center text-xs font-semibold shadow-sm">
-                    + Create Template
+                    + Create Event
                   </div>
                 </div>
 

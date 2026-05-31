@@ -17,7 +17,7 @@ const groups = [
     label: 'Overview',
     items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { name: 'Issued Docs', href: '/issued-docs', icon: FileCheck },
+      { name: 'Issued Certificates', href: '/issued-docs', icon: FileCheck },
       { name: 'Event Templates', href: '/event-templates', icon: Library },
     ]
   },

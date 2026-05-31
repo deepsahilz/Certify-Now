@@ -37,7 +37,7 @@ export default function IssueDocsModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Issue Credentials"
+      title="Issue Certificates"
       subtitle="Configure recipient format and event template blueprint."
       padding={false}
       maxWidth="max-w-lg"
