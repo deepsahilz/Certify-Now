@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { ChevronLeft, PenTool, Mail, Check, Loader2 } from 'lucide-react'
+import { ChevronLeft, PenTool, Mail, Check, Loader2, AlertTriangle } from 'lucide-react'
 import api from '@/lib/axios'
 
 export default function EditDocTemplatePage() {
@@ -143,7 +143,17 @@ export default function EditDocTemplatePage() {
         </div>
       </div>
 
-      <main className="p-8 w-full max-w-3xl mx-auto flex-1">
+      <main className="p-8 w-full max-w-3xl mx-auto flex-1 space-y-6">
+        
+        {/* Warning Alert Banner */}
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-xs leading-relaxed flex items-start gap-3 shadow-xs">
+          <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={16} />
+          <div>
+            <span className="font-bold text-[11px] uppercase tracking-wider block mb-1">Attention: Affects Existing Certificates</span>
+            Modifying this event template (such as changing the linked design template) will immediately affect all previously issued certificates under this event. When downloaded or resent, they will render using the updated design.
+          </div>
+        </div>
+
         <form id="event-template-form" onSubmit={handleSubmit} className="space-y-8">
 
           {/* ── Event Info ── */}

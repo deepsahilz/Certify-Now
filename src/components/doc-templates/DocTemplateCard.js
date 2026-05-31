@@ -125,9 +125,13 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
               </p>
             </div>
             {/* Bottom Metadata & Badges */}
-            <div className="flex items-center justify-between gap-2 ">
+            <div className="flex items-center gap-2 mt-1">
               <span className="text-[11px] text-zinc-400 font-medium shrink-0">
                 Edited {relativeTime}
+              </span>
+              <span className="text-zinc-300 select-none">•</span>
+              <span className="text-[11px] text-zinc-500 font-semibold shrink-0">
+                {docTemplate.issuedCount ?? 0} issued
               </span>
             </div>
           </div>
@@ -144,7 +148,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
           </button>
 
           {showMenu && (
-            <div className="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-20 animate-in fade-in slide-in-from-top-1 duration-100">
+            <div className="absolute left-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-20 animate-in fade-in slide-in-from-top-1 duration-100">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
