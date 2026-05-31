@@ -7,6 +7,7 @@ import api from '@/lib/axios'
 import IssueDocsModal from '@/components/issued-docs/IssueDocsModal'
 import Modal from '@/components/Modal'
 import { generateAndDownloadCertificate } from '@/utils/pdfGenerator'
+import ConfirmModal from '@/components/ConfirmModal'
 
 export default function IssuedDocsPage() {
   const router = useRouter()
@@ -29,6 +30,8 @@ export default function IssuedDocsPage() {
   const [promptDoc, setPromptDoc] = useState(null)
   const [emailInput, setEmailInput] = useState('')
   const [emailInputError, setEmailInputError] = useState(null)
+  const [showConfirmSendModal, setShowConfirmSendModal] = useState(false)
+  const [docToSend, setDocToSend] = useState(null)
 
   // Fetch doc templates when modal opens
   useEffect(() => {
@@ -148,8 +151,17 @@ export default function IssuedDocsPage() {
       setEmailInput('')
       setEmailInputError(null)
     } else {
-      handleSendEmail(doc.id)
+      setDocToSend(doc)
+      setShowConfirmSendModal(true)
     }
+  }
+
+  async function handleConfirmSend() {
+    if (!docToSend) return
+    const id = docToSend.id
+    setShowConfirmSendModal(false)
+    setDocToSend(null)
+    await handleSendEmail(id)
   }
 
   function handlePromptSubmit(e) {
@@ -450,6 +462,25 @@ export default function IssuedDocsPage() {
           </>
         )}
       </Modal>
+      {/* Send Confirmation Modal */}
+      <ConfirmModal
+        isOpen={showConfirmSendModal && !!docToSend}
+        onClose={() => {
+          setShowConfirmSendModal(false)
+          setDocToSend(null)
+        }}
+        onConfirm={handleConfirmSend}
+        title={docToSend?.status === 'SENT' ? 'Resend Certificate Email' : 'Send Certificate Email'}
+        message={
+          docToSend?.status === 'SENT'
+            ? `Are you sure you want to resend the certificate email to ${docToSend?.recipientName} (${docToSend?.recipientEmail})?`
+            : `Are you sure you want to send the certificate email to ${docToSend?.recipientName} (${docToSend?.recipientEmail})?`
+        }
+        confirmText={docToSend?.status === 'SENT' ? 'Resend' : 'Send'}
+        cancelText="Cancel"
+        variant="brand"
+        isDestructive={false}
+      />
     </div>
   )
 }

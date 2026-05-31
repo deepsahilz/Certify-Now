@@ -96,10 +96,35 @@ export default function NewDocTemplatePage() {
             </p>
           </div>
         </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="btn-secondary px-5 py-2 cursor-pointer"
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="doc-template-form"
+            disabled={saving}
+            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {saving ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                Saving…
+              </>
+            ) : (
+              'Create Doc Template'
+            )}
+          </button>
+        </div>
       </div>
 
       <main className="p-8 w-full max-w-3xl mx-auto flex-1">
-        <form onSubmit={handleSubmit} className="space-y-8">
+        <form id="doc-template-form" onSubmit={handleSubmit} className="space-y-8">
 
           {/* ── Event Info ── */}
           <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
@@ -264,30 +289,7 @@ export default function NewDocTemplatePage() {
             <p className="text-sm text-red-600 font-medium px-1">{error}</p>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="btn-secondary px-5 py-2 cursor-pointer"
-              disabled={saving}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {saving ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  Saving…
-                </>
-              ) : (
-                'Create Doc Template'
-              )}
-            </button>
-          </div>
+
         </form>
       </main>
     </div>

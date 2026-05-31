@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Mail, Sparkles } from 'lucide-react'
+import api from '@/lib/axios'
 
 export default function EmailTemplateEditor({
   initialData = null,
@@ -9,6 +10,18 @@ export default function EmailTemplateEditor({
   onCancel,
   saving = false
 }) {
+  const [smtpSettings, setSmtpSettings] = useState(null)
+
+  useEffect(() => {
+    api.get('/api/settings/email')
+      .then((res) => {
+        if (res.data && res.data.fromEmail) {
+          setSmtpSettings(res.data)
+        }
+      })
+      .catch((err) => console.error(err))
+  }, [])
+
   const [name, setName] = useState(initialData?.name || '')
   const [subject, setSubject] = useState(initialData?.subject || '')
   const [body, setBody] = useState(initialData?.body || '')
@@ -215,7 +228,15 @@ export default function EmailTemplateEditor({
             <div className="grid grid-cols-12 gap-1 text-xs">
               <span className="col-span-2 text-zinc-400 font-medium">From:</span>
               <span className="col-span-10 text-zinc-700 truncate font-medium">
-                CertifyNow Team <span className="text-zinc-400">&lt;no-reply@certifynow.com&gt;</span>
+                {smtpSettings?.fromEmail ? (
+                  <>
+                    {smtpSettings.fromName} <span className="text-zinc-400">&lt;{smtpSettings.fromEmail}&gt;</span>
+                  </>
+                ) : (
+                  <>
+                    CertifyNow Team <span className="text-zinc-400">&lt;no-reply@certifynow.com&gt;</span>
+                  </>
+                )}
               </span>
             </div>
             <div className="grid grid-cols-12 gap-1 text-xs">

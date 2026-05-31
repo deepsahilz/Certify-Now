@@ -175,6 +175,17 @@ export async function POST(request) {
 
       // Embed fonts dynamically
       for (const field of fields) {
+        const textToDraw = (field.key === '[name]')
+          ? (doc.recipientName || '')
+          : (field.key === '[email]')
+            ? (doc.recipientEmail || '')
+            : (doc.values?.[field.key] || '')
+
+        // Skip embedding the font if this field has no value to draw
+        if (!textToDraw || !textToDraw.trim()) {
+          continue
+        }
+
         const family = field.fontFamily || 'OpenSans'
         const isBold = field.fontWeight === 'bold'
         let fontKey = family
@@ -196,12 +207,17 @@ export async function POST(request) {
             ? (doc.recipientEmail || '')
             : (doc.values?.[field.key] || '')
 
+        // Skip drawing if text is empty or blank
+        if (!textToDraw || !textToDraw.trim()) {
+          continue
+        }
+
         const family = field.fontFamily || 'OpenSans'
         const isBold = field.fontWeight === 'bold'
         let fontKey = family
         if (isBold) fontKey = `${family}-Bold`
         if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
-        const fontToUse = embeddedFonts[fontKey]
+        const fontToUse = embeddedFonts[fontKey] || embeddedFonts['OpenSans']
 
         const fieldLeft = field.x - (field.width / 2)
         const fieldTop = field.y - ((field.fontSize || 24) / 2)

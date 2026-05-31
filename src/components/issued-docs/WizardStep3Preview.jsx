@@ -1,5 +1,7 @@
+import { useState, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Loader2, Mail } from 'lucide-react'
 import CertificatePreview from '@/components/CertificatePreview'
+import api from '@/lib/axios'
 
 const defaultSystemTemplate = {
   subject: 'Your certificate for [event_name]',
@@ -41,6 +43,17 @@ export default function WizardStep3Preview({
   handleIssueSubmit,
   goBack
 }) {
+  const [smtpSettings, setSmtpSettings] = useState(null)
+
+  useEffect(() => {
+    api.get('/api/settings/email')
+      .then((res) => {
+        if (res.data && res.data.fromEmail) {
+          setSmtpSettings(res.data)
+        }
+      })
+      .catch((err) => console.error(err))
+  }, [])
   return (
     <section className="flex-1 flex flex-col gap-5">
       {/* Header */}
@@ -129,7 +142,15 @@ export default function WizardStep3Preview({
               <div className="grid grid-cols-12 gap-1 text-xs">
                 <span className="col-span-2 text-zinc-400 font-bold uppercase tracking-wide">From:</span>
                 <span className="col-span-10 text-zinc-700 font-semibold truncate">
-                  CertifyNow Team <span className="text-zinc-400 font-normal">&lt;no-reply@certifynow.com&gt;</span>
+                  {smtpSettings?.fromEmail ? (
+                    <>
+                      {smtpSettings.fromName} <span className="text-zinc-400 font-normal">&lt;{smtpSettings.fromEmail}&gt;</span>
+                    </>
+                  ) : (
+                    <>
+                      CertifyNow Team <span className="text-zinc-400 font-normal">&lt;no-reply@certifynow.com&gt;</span>
+                    </>
+                  )}
                 </span>
               </div>
               <div className="grid grid-cols-12 gap-1 text-xs">

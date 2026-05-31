@@ -2,6 +2,19 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import prisma from '@/lib/prisma'
 
+function generateUniqueId(idField) {
+  if (!idField) return ''
+  const prefix = idField.idPrefix || ''
+  const len = idField.idLength ?? 8
+  const isNumeric = idField.idType === 'numeric'
+  const chars = isNumeric ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  let suffix = ''
+  for (let i = 0; i < len; i++) {
+    suffix += chars.charAt(Math.floor(Math.random() * chars.length))
+  }
+  return (prefix + suffix).toUpperCase()
+}
+
 // GET /api/issued-docs — list current user's issued docs
 export async function GET() {
   const supabase = await createClient()
@@ -65,22 +78,33 @@ export async function POST(request) {
 
   // Verify the doc template belongs to the user
   const docTemplate = await prisma.docTemplate.findFirst({
-    where: { id: docTemplateId, ownerId: user.id }
+    where: { id: docTemplateId, ownerId: user.id },
+    include: { designTemplate: true }
   })
 
   if (!docTemplate) {
     return NextResponse.json({ error: 'Doc Template not found' }, { status: 404 })
   }
 
+  const fields = docTemplate.designTemplate?.fields || [];
+  const parsedFields = typeof fields === 'string' ? JSON.parse(fields) : fields;
+  const idField = Array.isArray(parsedFields) ? parsedFields.find(f => f.key === '[id]') : null;
+
   // Map input to prisma create data
-  const data = recipients.map((r) => ({
-    recipientName: r.recipientName?.trim() || '',
-    recipientEmail: r.recipientEmail?.trim() || '',
-    status: 'ISSUED',
-    values: r.values || {},
-    docTemplateId,
-    ownerId: user.id
-  }))
+  const data = recipients.map((r) => {
+    const values = r.values || {}
+    if (idField && (!values['[id]'] || !values['[id]'].trim())) {
+      values['[id]'] = generateUniqueId(idField)
+    }
+    return {
+      recipientName: r.recipientName?.trim() || '',
+      recipientEmail: r.recipientEmail?.trim() || '',
+      status: 'ISSUED',
+      values,
+      docTemplateId,
+      ownerId: user.id
+    }
+  })
 
   const createdDocs = await prisma.$transaction(
     data.map((item) => prisma.issuedDoc.create({ data: item }))

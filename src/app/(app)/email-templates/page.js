@@ -22,9 +22,17 @@ export default function EmailTemplatesPage() {
   
   // Preview Modal state
   const [previewTemplate, setPreviewTemplate] = useState(null)
+  const [smtpSettings, setSmtpSettings] = useState(null)
 
   useEffect(() => {
     fetchTemplates()
+    api.get('/api/settings/email')
+      .then((res) => {
+        if (res.data && res.data.fromEmail) {
+          setSmtpSettings(res.data)
+        }
+      })
+      .catch((err) => console.error(err))
   }, [])
 
   async function fetchTemplates() {
@@ -194,7 +202,11 @@ export default function EmailTemplatesPage() {
                   <div className="grid grid-cols-12 text-xs">
                     <span className="col-span-2 text-zinc-400 font-semibold">From:</span>
                     <span className="col-span-10 text-zinc-700 font-semibold">
-                      CertifyNow Team &lt;no-reply@certifynow.com&gt;
+                      {smtpSettings?.fromEmail ? (
+                        `${smtpSettings.fromName} <${smtpSettings.fromEmail}>`
+                      ) : (
+                        "CertifyNow Team <no-reply@certifynow.com>"
+                      )}
                     </span>
                   </div>
                   <div className="grid grid-cols-12 text-xs">

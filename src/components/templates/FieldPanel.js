@@ -227,6 +227,59 @@ export default function FieldPanel({
         )}
       </div>
 
+      {/* Unique ID Properties */}
+      {selected?.key === '[id]' && (
+        <div className="px-5 py-4 border-b border-zinc-200 bg-white space-y-4">
+          <h3 className="text-xs mb-3 font-bold text-zinc-700 uppercase tracking-wider m-0">
+            Certificate ID Settings
+          </h3>
+          <div className="space-y-3.5">
+            <div>
+              <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wide mb-1.5">
+                Custom Prefix
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. mr26-"
+                value={selected.idPrefix ?? ''}
+                onChange={(e) => onUpdate(selected.id, { idPrefix: e.target.value })}
+                className="w-full px-2.5 py-1.5 text-xs border border-zinc-300 rounded-lg bg-white outline-none focus:border-brand-500 text-zinc-800 transition-colors"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wide mb-1.5">
+                  Length
+                </label>
+                <input
+                  type="number"
+                  min={3}
+                  max={20}
+                  value={selected.idLength ?? 8}
+                  onChange={(e) => onUpdate(selected.id, { idLength: Math.max(3, Math.min(20, parseInt(e.target.value) || 8)) })}
+                  className="w-full px-2.5 py-1.5 text-xs border border-zinc-300 rounded-lg bg-white text-center outline-none focus:border-brand-500 text-zinc-800 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wide mb-1.5">
+                  Type
+                </label>
+                <select
+                  value={selected.idType ?? 'alphanumeric'}
+                  onChange={(e) => onUpdate(selected.id, { idType: e.target.value })}
+                  className="w-full px-2.5 py-1.5 text-xs border border-zinc-300 rounded-lg bg-white outline-none focus:border-brand-500 text-zinc-800 font-medium cursor-pointer transition-colors"
+                >
+                  <option value="alphanumeric">Alphanumeric</option>
+                  <option value="numeric">Numeric Only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </aside>
   )
 }

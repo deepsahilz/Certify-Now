@@ -146,6 +146,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
       x: 60 + offset, y: 60 + offset, width: 320, fontSize: 24,
       fontFamily: 'OpenSans', fontWeight: 'normal',
       color: '#111827', align: 'center',
+      ...(placeholder.key === '[id]' ? { idPrefix: '', idLength: 8, idType: 'alphanumeric' } : {})
     }
 
     const text = new Textbox(placeholder.key, {

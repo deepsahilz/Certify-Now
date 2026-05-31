@@ -10,6 +10,19 @@ import WizardStep2Recipients from '@/components/issued-docs/WizardStep2Recipient
 import WizardStep3Preview from '@/components/issued-docs/WizardStep3Preview'
 import ConfirmModal from '@/components/ConfirmModal'
 
+function generateIdFromConfig(idField) {
+  if (!idField) return ''
+  const prefix = idField.idPrefix || ''
+  const len = idField.idLength ?? 8
+  const isNumeric = idField.idType === 'numeric'
+  const chars = isNumeric ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  let suffix = ''
+  for (let i = 0; i < len; i++) {
+    suffix += chars.charAt(Math.floor(Math.random() * chars.length))
+  }
+  return (prefix + suffix).toUpperCase()
+}
+
 function NewIssueDocsPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -100,16 +113,21 @@ function NewIssueDocsPageContent() {
         const keys = Array.from(new Set(
           fields
             .map(f => f.key)
-            .filter(k => k && k !== '[name]' && k !== '[email]')
+            .filter(k => k && k !== '[name]' && k !== '[email]' && k !== '[id]')
         ))
         setCustomKeys(keys)
+
+        const idField = fields.find(f => f.key === '[id]')
 
         // Initialize recipient list with 1 empty row
         setRecipients([{
           id: crypto.randomUUID(),
           name: '',
           email: '',
-          customValues: keys.reduce((acc, k) => ({ ...acc, [k]: '' }), {})
+          customValues: {
+            ...keys.reduce((acc, k) => ({ ...acc, [k]: '' }), {}),
+            ...(idField ? { '[id]': generateIdFromConfig(idField) } : {})
+          }
         }])
 
         setLoadingDoc(false)
@@ -167,13 +185,18 @@ function NewIssueDocsPageContent() {
 
   // Row management for manual entry
   function addRecipientRow() {
+    const fields = docTemplate?.designTemplate?.fields || []
+    const idField = fields.find(f => f.key === '[id]')
     setRecipients([
       ...recipients,
       {
         id: crypto.randomUUID(),
         name: '',
         email: '',
-        customValues: customKeys.reduce((acc, k) => ({ ...acc, [k]: '' }), {})
+        customValues: {
+          ...customKeys.reduce((acc, k) => ({ ...acc, [k]: '' }), {}),
+          ...(idField ? { '[id]': generateIdFromConfig(idField) } : {})
+        }
       }
     ])
   }
@@ -181,11 +204,16 @@ function NewIssueDocsPageContent() {
   // Remove recipient row
   function removeRecipientRow(id) {
     if (recipients.length === 1) {
+      const fields = docTemplate?.designTemplate?.fields || []
+      const idField = fields.find(f => f.key === '[id]')
       setRecipients([{
         id: crypto.randomUUID(),
         name: '',
         email: '',
-        customValues: customKeys.reduce((acc, k) => ({ ...acc, [k]: '' }), {})
+        customValues: {
+          ...customKeys.reduce((acc, k) => ({ ...acc, [k]: '' }), {}),
+          ...(idField ? { '[id]': generateIdFromConfig(idField) } : {})
+        }
       }])
       return
     }
@@ -228,6 +256,10 @@ function NewIssueDocsPageContent() {
         '[name]': r.name.trim(),
         '[email]': r.email.trim(),
         ...customKeys.reduce((acc, k) => ({ ...acc, [k]: r.customValues[k]?.trim() || '' }), {})
+      }
+
+      if (r.customValues['[id]']) {
+        valuesMap['[id]'] = r.customValues['[id]']
       }
 
       return {

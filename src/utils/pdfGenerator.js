@@ -93,6 +93,17 @@ export async function generateAndDownloadCertificate(doc) {
 
   const embeddedFonts = {}
   for (const field of fields) {
+    const textToDraw = (field.key === '[name]')
+      ? (doc.recipientName || '')
+      : (field.key === '[email]')
+        ? (doc.recipientEmail || '')
+        : (doc.values?.[field.key] || '')
+
+    // Skip embedding the font if this field has no value to draw
+    if (!textToDraw || !textToDraw.trim()) {
+      continue
+    }
+
     const family = field.fontFamily || 'OpenSans'
     const isBold = field.fontWeight === 'bold'
     let fontKey = family
@@ -114,6 +125,11 @@ export async function generateAndDownloadCertificate(doc) {
       : (field.key === '[email]')
         ? (doc.recipientEmail || '')
         : (doc.values?.[field.key] || '')
+
+    // Skip drawing if text is empty or blank
+    if (!textToDraw || !textToDraw.trim()) {
+      continue
+    }
 
     // Determine which embedded font to use
     const family = field.fontFamily || 'OpenSans'

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { ArrowLeft, PenTool, Mail, Check, Loader2 } from 'lucide-react'
+import { ChevronLeft, PenTool, Mail, Check, Loader2 } from 'lucide-react'
 import api from '@/lib/axios'
 
 export default function EditDocTemplatePage() {
@@ -26,7 +26,7 @@ export default function EditDocTemplatePage() {
 
   // Loading doc template state
   const [loadingDoc, setLoadingDoc] = useState(true)
-  
+
   // Submit state
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
@@ -99,219 +99,37 @@ export default function EditDocTemplatePage() {
   }
 
   return (
-    <main className="p-10 w-full max-w-3xl mx-auto">
-      {/* Back button */}
-      <button
-        onClick={() => router.back()}
-        className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 transition-colors mb-8"
-      >
-        <ArrowLeft size={15} />
-        Back
-      </button>
-
-      <header className="mb-8">
-        <h2 className="text-3xl font-bold text-zinc-900">Edit Doc Template</h2>
-        <p className="text-sm text-zinc-500 mt-1.5">
-          Update your event name, pick a different design template, and save.
-        </p>
-      </header>
-
-      <form onSubmit={handleSubmit} className="space-y-8">
-
-        {/* ── Event Info ── */}
-        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
-          <h3 className="text-sm font-semibold text-zinc-900">Event Info</h3>
-
-          <div className="space-y-1.5">
-            <label htmlFor="doc-name" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
-              Event Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="doc-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. React Summit 2025"
-              className="input-default w-full"
-              autoFocus
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="doc-description" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
-              Description <span className="text-zinc-400 font-normal normal-case">(optional)</span>
-            </label>
-            <textarea
-              id="doc-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief description of the event or certificate batch…"
-              rows={3}
-              className="input-default w-full resize-none py-2.5 h-auto"
-            />
-          </div>
-        </section>
-
-        {/* ── Design Template Picker ── */}
-        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+    <div className="flex flex-col flex-1 min-h-screen bg-zinc-100">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-6 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => router.back()}
+            className="text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={20} />
+          </button>
           <div>
-            <h3 className="text-sm font-semibold text-zinc-900">Design Template</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">Select the certificate layout to use for this event.</p>
+            <h1 className="text-lg font-bold text-zinc-900 leading-tight">Edit Doc Template</h1>
+            <p className="text-xs text-zinc-500 font-medium">
+              Update your event name, pick a different design template, and save.
+            </p>
           </div>
-
-          {loadingDesigns ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="rounded-xl border border-zinc-100 bg-zinc-50 animate-pulse h-32" />
-              ))}
-            </div>
-          ) : designTemplates.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50">
-              <PenTool size={22} className="text-zinc-400" />
-              <p className="text-sm text-zinc-600 font-medium">No design templates yet.</p>
-              <button
-                type="button"
-                onClick={() => router.push('/design-templates/new')}
-                className="text-xs text-brand-600 font-semibold hover:underline"
-              >
-                Create one first →
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {/* None option */}
-              <button
-                type="button"
-                onClick={() => setSelectedDesignId(null)}
-                className={`relative rounded-xl border-2 overflow-hidden h-32 flex items-center justify-center text-xs font-medium transition-all
-                  ${selectedDesignId === null
-                    ? 'border-brand-500 bg-brand-50 text-brand-700'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-300'
-                  }`}
-              >
-                {selectedDesignId === null && (
-                  <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center">
-                    <Check size={11} strokeWidth={3} className="text-white" />
-                  </div>
-                )}
-                None
-              </button>
-
-              {designTemplates.map((dt) => (
-                <button
-                  key={dt.id}
-                  type="button"
-                  onClick={() => setSelectedDesignId(dt.id)}
-                  className={`relative rounded-xl border-2 overflow-hidden h-32 transition-all bg-zinc-100 group
-                    ${selectedDesignId === dt.id
-                      ? 'border-brand-500 shadow-md shadow-brand-200'
-                      : 'border-zinc-200 hover:border-zinc-300'
-                    }`}
-                >
-                  {/* Preview thumbnail */}
-                  {dt.previewUrl ? (
-                    <Image
-                      src={dt.previewUrl}
-                      alt={dt.name}
-                      fill
-                      className="object-contain p-2"
-                      sizes="200px"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
-                      <PenTool size={20} className="text-zinc-400" />
-                    </div>
-                  )}
-
-                  {/* Selected check */}
-                  {selectedDesignId === dt.id && (
-                    <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center z-10">
-                      <Check size={11} strokeWidth={3} className="text-white" />
-                    </div>
-                  )}
-
-                  {/* Name label */}
-                  <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm px-2 py-1.5 z-10">
-                    <p className="text-[10px] font-semibold text-zinc-800 truncate">{dt.name}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* ── Email Template Picker ── */}
-        <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-zinc-900">Email Template</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">Select the email layout that will be sent with this certificate.</p>
-          </div>
-
-          {loadingEmails ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
-              <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
-              <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {emailTemplates.map((et) => {
-                const isSelected = selectedEmailId === et.id
-                
-                return (
-                  <button
-                    key={et.id}
-                    type="button"
-                    onClick={() => setSelectedEmailId(et.id)}
-                    className={`relative rounded-xl border-2 p-4 text-left transition-all flex items-start gap-3 group cursor-pointer
-                      ${isSelected
-                        ? 'border-brand-500 bg-brand-50/10 shadow-sm'
-                        : 'border-zinc-200 bg-white hover:border-zinc-300'
-                      }`}
-                  >
-                    <Mail 
-                      size={18} 
-                      className={`shrink-0 mt-0.5 ${isSelected ? 'text-brand-600' : 'text-zinc-400'}`} 
-                    />
-                    <div className="min-w-0 flex-1 pr-4">
-                      <p className="text-xs font-semibold text-zinc-900 truncate">
-                        {et.name}
-                      </p>
-                      <p className="text-[10px] text-zinc-500 truncate mt-1">
-                        Subject: {et.subject}
-                      </p>
-                    </div>
-
-                    {/* Checkmark badge */}
-                    {isSelected && (
-                      <div className="absolute top-3 right-3 w-4 h-4 bg-brand-600 rounded-full flex items-center justify-center">
-                        <Check size={9} strokeWidth={4.5} className="text-white" />
-                      </div>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* ── Error + Submit ── */}
-        {error && (
-          <p className="text-sm text-red-600 font-medium px-1">{error}</p>
-        )}
-
-        <div className="flex items-center justify-end gap-3 pt-2">
+        </div>
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.back()}
-            className="btn-secondary px-5 py-2"
+            className="btn-secondary px-5 py-2 cursor-pointer"
             disabled={saving}
           >
             Cancel
           </button>
           <button
             type="submit"
+            form="doc-template-form"
             disabled={saving}
-            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-brand-600 text-white rounded-full px-6 py-2.5 text-sm font-medium hover:bg-brand-700 transition-all shadow-md shadow-brand-500/20 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {saving ? (
               <>
@@ -323,7 +141,195 @@ export default function EditDocTemplatePage() {
             )}
           </button>
         </div>
-      </form>
-    </main>
+      </div>
+
+      <main className="p-8 w-full max-w-3xl mx-auto flex-1">
+        <form id="doc-template-form" onSubmit={handleSubmit} className="space-y-8">
+
+          {/* ── Event Info ── */}
+          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-5">
+            <h3 className="text-sm font-semibold text-zinc-900">Event Info</h3>
+
+            <div className="space-y-1.5">
+              <label htmlFor="doc-name" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
+                Event Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="doc-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. React Summit 2025"
+                className="input-default w-full"
+                autoFocus
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="doc-description" className="block text-xs font-semibold text-zinc-700 uppercase tracking-wide">
+                Description <span className="text-zinc-400 font-normal normal-case">(optional)</span>
+              </label>
+              <textarea
+                id="doc-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Brief description of the event or certificate batch…"
+                rows={3}
+                className="input-default w-full resize-none py-2.5 h-auto"
+              />
+            </div>
+          </section>
+
+          {/* ── Design Template Picker ── */}
+          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-900">Design Template</h3>
+              <p className="text-xs text-zinc-500 mt-0.5">Select the certificate layout to use for this event.</p>
+            </div>
+
+            {loadingDesigns ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="rounded-xl border border-zinc-100 bg-zinc-50 animate-pulse h-32" />
+                ))}
+              </div>
+            ) : designTemplates.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-10 text-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50">
+                <PenTool size={22} className="text-zinc-400" />
+                <p className="text-sm text-zinc-600 font-medium">No design templates yet.</p>
+                <button
+                  type="button"
+                  onClick={() => router.push('/design-templates/new')}
+                  className="text-xs text-brand-600 font-semibold hover:underline"
+                >
+                  Create one first →
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {/* None option */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedDesignId(null)}
+                  className={`relative rounded-xl border-2 overflow-hidden h-32 flex items-center justify-center text-xs font-medium transition-all
+                  ${selectedDesignId === null
+                      ? 'border-brand-500 bg-brand-50 text-brand-700'
+                      : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-300'
+                    }`}
+                >
+                  {selectedDesignId === null && (
+                    <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center">
+                      <Check size={11} strokeWidth={3} className="text-white" />
+                    </div>
+                  )}
+                  None
+                </button>
+
+                {designTemplates.map((dt) => (
+                  <button
+                    key={dt.id}
+                    type="button"
+                    onClick={() => setSelectedDesignId(dt.id)}
+                    className={`relative rounded-xl border-2 overflow-hidden h-32 transition-all bg-zinc-100 group
+                    ${selectedDesignId === dt.id
+                        ? 'border-brand-500 shadow-md shadow-brand-200'
+                        : 'border-zinc-200 hover:border-zinc-300'
+                      }`}
+                  >
+                    {/* Preview thumbnail */}
+                    {dt.previewUrl ? (
+                      <Image
+                        src={dt.previewUrl}
+                        alt={dt.name}
+                        fill
+                        className="object-contain p-2"
+                        sizes="200px"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-zinc-100 flex items-center justify-center">
+                        <PenTool size={20} className="text-zinc-400" />
+                      </div>
+                    )}
+
+                    {/* Selected check */}
+                    {selectedDesignId === dt.id && (
+                      <div className="absolute top-2 right-2 w-5 h-5 bg-brand-600 rounded-full flex items-center justify-center z-10">
+                        <Check size={11} strokeWidth={3} className="text-white" />
+                      </div>
+                    )}
+
+                    {/* Name label */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm px-2 py-1.5 z-10">
+                      <p className="text-[10px] font-semibold text-zinc-800 truncate">{dt.name}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* ── Email Template Picker ── */}
+          <section className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-sm space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-900">Email Template</h3>
+              <p className="text-xs text-zinc-500 mt-0.5">Select the email layout that will be sent with this certificate.</p>
+            </div>
+
+            {loadingEmails ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
+                <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
+                <div className="h-20 bg-zinc-50 border border-zinc-100 rounded-xl" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {emailTemplates.map((et) => {
+                  const isSelected = selectedEmailId === et.id
+
+                  return (
+                    <button
+                      key={et.id}
+                      type="button"
+                      onClick={() => setSelectedEmailId(et.id)}
+                      className={`relative rounded-xl border-2 p-4 text-left transition-all flex items-start gap-3 group cursor-pointer
+                      ${isSelected
+                          ? 'border-brand-500 bg-brand-50/10 shadow-sm'
+                          : 'border-zinc-200 bg-white hover:border-zinc-300'
+                        }`}
+                    >
+                      <Mail
+                        size={18}
+                        className={`shrink-0 mt-0.5 ${isSelected ? 'text-brand-600' : 'text-zinc-400'}`}
+                      />
+                      <div className="min-w-0 flex-1 pr-4">
+                        <p className="text-xs font-semibold text-zinc-900 truncate">
+                          {et.name}
+                        </p>
+                        <p className="text-[10px] text-zinc-500 truncate mt-1">
+                          Subject: {et.subject}
+                        </p>
+                      </div>
+
+                      {/* Checkmark badge */}
+                      {isSelected && (
+                        <div className="absolute top-3 right-3 w-4 h-4 bg-brand-600 rounded-full flex items-center justify-center">
+                          <Check size={9} strokeWidth={4.5} className="text-white" />
+                        </div>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* ── Error + Submit ── */}
+          {error && (
+            <p className="text-sm text-red-600 font-medium px-1">{error}</p>
+          )}
+
+
+        </form>
+      </main>
+    </div>
   )
 }
