@@ -11,6 +11,7 @@ import {
   FileCheck, 
   Library 
 } from 'lucide-react'
+import { logout } from '@/app/(auth)/actions'
 
 const groups = [
   {
@@ -95,10 +96,10 @@ export default function Sidebar({ isOpen, onClose }) {
         </nav>
 
         <div className="mt-auto border-t border-zinc-200 pt-4">
-          <form action="/auth/logout" method="POST" className="w-full">
+          <form action={logout} className="w-full">
             <button
               type="submit"
-              className="flex w-full items-center gap-3 px-3 py-2 text-sm text-zinc-700 font-medium hover:text-zinc-900 rounded-lg transition-colors"
+              className="flex w-full items-center gap-3 px-3 py-2 text-sm text-zinc-700 font-medium hover:text-zinc-900 rounded-lg transition-colors cursor-pointer"
             >
               <LogOut size={20} strokeWidth={2} className="text-zinc-500" />
               Sign Out
