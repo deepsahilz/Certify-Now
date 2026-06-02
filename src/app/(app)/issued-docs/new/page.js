@@ -280,7 +280,7 @@ function NewIssueDocsPageContent() {
         // Send email only to recipients with non-empty emails
         const sendPromises = createdDocs
           .filter(d => d.recipientEmail && d.recipientEmail.trim() !== '')
-          .map(d => api.post('/api/issued-docs/send', { issuedDocId: d.id }))
+          .map(d => api.post('/api/issued-docs/send', { issuedDocId: d.id }, { timeout: 60000 }))
 
         if (sendPromises.length > 0) {
           const results = await Promise.allSettled(sendPromises)

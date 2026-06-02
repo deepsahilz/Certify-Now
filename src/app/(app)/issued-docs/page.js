@@ -108,7 +108,7 @@ export default function IssuedDocsPage() {
         payload.recipientEmail = email.trim()
       }
 
-      await api.post('/api/issued-docs/send', payload)
+      await api.post('/api/issued-docs/send', payload, { timeout: 60000 })
 
       // Update local state on success
       setDocs((prev) =>

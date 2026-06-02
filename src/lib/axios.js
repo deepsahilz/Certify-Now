@@ -3,7 +3,7 @@ import axiosRetry from 'axios-retry';
 
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || '',
-  timeout: 10000,
+  timeout: 30000,
 });
 
 // Retry on network errors or 5xx responses (3 attempts, exponential backoff)
