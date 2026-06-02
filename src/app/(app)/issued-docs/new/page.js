@@ -77,7 +77,6 @@ function NewIssueDocsPageContent() {
   useEffect(() => {
     api.get('/api/settings/email')
       .then((res) => {
-        console.log('[DEBUG] SMTP settings response:', res.data)
         if (res.data && res.data.host) {
           setSmtpConfigured(true)
         } else {
@@ -85,8 +84,7 @@ function NewIssueDocsPageContent() {
         }
         setLoadingSmtpCheck(false)
       })
-      .catch((err) => {
-        console.error('[DEBUG] SMTP settings check failed:', err)
+      .catch(() => {
         setSmtpConfigured(false)
         setLoadingSmtpCheck(false)
       })
