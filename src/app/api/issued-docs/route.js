@@ -15,8 +15,8 @@ function generateUniqueId(idField) {
   return (prefix + suffix).toUpperCase()
 }
 
-// GET /api/issued-docs — list current user's issued docs
-export async function GET() {
+// GET /api/issued-docs — list current user's issued docs (paginated & searchable)
+export async function GET(request) {
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -24,36 +24,70 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const issuedDocs = await prisma.issuedDoc.findMany({
-    where: { ownerId: user.id },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      recipientName: true,
-      recipientEmail: true,
-      status: true,
-      values: true,
-      createdAt: true,
-      docTemplate: {
-        select: {
-          id: true,
-          name: true,
-          designTemplate: {
-            select: {
-              id: true,
-              name: true,
-              fields: true,
-              assetPath: true,
-              width: true,
-              height: true
+  const url = new URL(request.url)
+  const page = parseInt(url.searchParams.get('page') || '1')
+  const limit = parseInt(url.searchParams.get('limit') || '20')
+  const search = url.searchParams.get('search') || ''
+  const skip = (page - 1) * limit
+
+  // Search condition (recipient name, email, or event blueprint name)
+  const searchCondition = search ? {
+    OR: [
+      { recipientName: { contains: search, mode: 'insensitive' } },
+      { recipientEmail: { contains: search, mode: 'insensitive' } },
+      { docTemplate: { name: { contains: search, mode: 'insensitive' } } }
+    ]
+  } : {}
+
+  const where = {
+    ownerId: user.id,
+    ...searchCondition
+  }
+
+  // Query paginated list and total count in parallel
+  const [issuedDocs, totalCount] = await Promise.all([
+    prisma.issuedDoc.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        recipientName: true,
+        recipientEmail: true,
+        status: true,
+        values: true,
+        createdAt: true,
+        docTemplate: {
+          select: {
+            id: true,
+            name: true,
+            designTemplate: {
+              select: {
+                id: true,
+                name: true,
+                fields: true,
+                assetPath: true,
+                width: true,
+                height: true
+              }
             }
           }
         }
       }
+    }),
+    prisma.issuedDoc.count({ where })
+  ])
+
+  return NextResponse.json({
+    docs: issuedDocs,
+    pagination: {
+      page,
+      limit,
+      totalCount,
+      totalPages: Math.ceil(totalCount / limit)
     }
   })
-
-  return NextResponse.json(issuedDocs)
 }
 
 // POST /api/issued-docs — bulk issue docs

@@ -165,8 +165,21 @@ export async function POST(request) {
       const fields = doc.docTemplate.designTemplate.fields || []
       
       const fontUrls = {
-        'OpenSans': 'fonts/OpenSans.ttf',
-        'OpenSans-Bold': 'fonts/OpenSans.ttf',
+        'OpenSans': 'fonts/open_sans/OpenSans-Regular.ttf',
+        'OpenSans-Bold': 'fonts/open_sans/OpenSans-Bold.ttf',
+        'OpenSans-Italic': 'fonts/open_sans/OpenSans-Italic.ttf',
+        'OpenSans-BoldItalic': 'fonts/open_sans/OpenSans-BoldItalic.ttf',
+
+        'Poppins': 'fonts/Poppins/Poppins-Regular.ttf',
+        'Poppins-Bold': 'fonts/Poppins/Poppins-Bold.ttf',
+        'Poppins-Italic': 'fonts/Poppins/Poppins-Italic.ttf',
+        'Poppins-BoldItalic': 'fonts/Poppins/Poppins-BoldItalic.ttf',
+
+        'Roboto': 'fonts/roboto/Roboto-Regular.ttf',
+        'Roboto-Bold': 'fonts/roboto/Roboto-Bold.ttf',
+        'Roboto-Italic': 'fonts/roboto/Roboto-Italic.ttf',
+        'Roboto-BoldItalic': 'fonts/roboto/Roboto-BoldItalic.ttf',
+
         'Sohne': 'fonts/TestSohneBreit-Regular.otf',
         'Sohne-Bold': 'fonts/TestSohneBreit-Black.otf'
       }
@@ -188,14 +201,27 @@ export async function POST(request) {
 
         const family = field.fontFamily || 'OpenSans'
         const isBold = field.fontWeight === 'bold'
+        const isItalic = field.fontStyle === 'italic'
+
         let fontKey = family
-        if (isBold) fontKey = `${family}-Bold`
-        if (!fontUrls[fontKey]) fontKey = 'OpenSans'
+        if (isBold && isItalic) fontKey = `${family}-BoldItalic`
+        else if (isBold) fontKey = `${family}-Bold`
+        else if (isItalic) fontKey = `${family}-Italic`
+        
+        // Fallback for missing combined variants
+        if (!fontUrls[fontKey]) {
+          if (isBold) fontKey = `${family}-Bold`
+          else if (isItalic) fontKey = `${family}-Italic`
+          else fontKey = family
+
+          if (!fontUrls[fontKey]) fontKey = 'OpenSans'
+        }
 
         if (!embeddedFonts[fontKey]) {
           const fontFilePath = path.join(process.cwd(), 'public', fontUrls[fontKey])
           const fontFileBytes = fs.readFileSync(fontFilePath)
-          embeddedFonts[fontKey] = await pdfDoc.embedFont(fontFileBytes, { subset: true })
+          const isOtf = fontUrls[fontKey].endsWith('.otf')
+          embeddedFonts[fontKey] = await pdfDoc.embedFont(fontFileBytes, { subset: !isOtf })
         }
       }
 
@@ -214,9 +240,20 @@ export async function POST(request) {
 
         const family = field.fontFamily || 'OpenSans'
         const isBold = field.fontWeight === 'bold'
+        const isItalic = field.fontStyle === 'italic'
+
         let fontKey = family
-        if (isBold) fontKey = `${family}-Bold`
-        if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
+        if (isBold && isItalic) fontKey = `${family}-BoldItalic`
+        else if (isBold) fontKey = `${family}-Bold`
+        else if (isItalic) fontKey = `${family}-Italic`
+        
+        if (!embeddedFonts[fontKey]) {
+          if (isBold) fontKey = `${family}-Bold`
+          else if (isItalic) fontKey = `${family}-Italic`
+          else fontKey = family
+
+          if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
+        }
         const fontToUse = embeddedFonts[fontKey] || embeddedFonts['OpenSans']
 
         const fieldLeft = field.x - (field.width / 2)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileCheck, Plus, Search, Calendar, Sparkles, Download, Loader2, Mail, Check, AlertCircle } from 'lucide-react'
 import api from '@/lib/axios'
@@ -14,6 +14,11 @@ export default function IssuedDocsPage() {
   const [docs, setDocs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedMethod, setSelectedMethod] = useState('manual') // 'manual' | 'excel'
@@ -47,14 +52,41 @@ export default function IssuedDocsPage() {
     }
   }, [isModalOpen, hasFetchedTemplates])
 
+  // Debounce search input to avoid hitting database on every keystroke
   useEffect(() => {
-    api.get('/api/issued-docs')
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search)
+      setPage(1) // Reset page to 1 when a new search query is typed
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [search])
+
+  // Fetch paginated, searched docs (appends results on page changes)
+  useEffect(() => {
+    setLoading(true)
+    api.get(`/api/issued-docs?page=${page}&limit=20&search=${encodeURIComponent(debouncedSearch)}`)
       .then((res) => {
-        setDocs(Array.isArray(res.data) ? res.data : [])
+        const newDocs = Array.isArray(res.data?.docs) ? res.data.docs : []
+        setDocs((prev) => (page === 1 ? newDocs : [...prev, ...newDocs]))
+        setTotalPages(res.data?.pagination?.totalPages || 1)
+        setTotalCount(res.data?.pagination?.totalCount || 0)
         setLoading(false)
       })
       .catch(() => setLoading(false))
-  }, [])
+  }, [page, debouncedSearch])
+
+  // Infinite scroll: IntersectionObserver logic
+  const observer = useRef()
+  const loadMoreRef = useCallback((node) => {
+    if (loading) return
+    if (observer.current) observer.current.disconnect()
+    observer.current = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && page < totalPages) {
+        setPage((prevPage) => prevPage + 1)
+      }
+    })
+    if (node) observer.current.observe(node)
+  }, [loading, page, totalPages])
 
   // Check SMTP connection configuration
   useEffect(() => {
@@ -73,14 +105,7 @@ export default function IssuedDocsPage() {
       })
   }, [])
 
-  const filteredDocs = docs.filter((doc) => {
-    const term = search.toLowerCase()
-    return (
-      doc.recipientName?.toLowerCase().includes(term) ||
-      doc.recipientEmail?.toLowerCase().includes(term) ||
-      doc.docTemplate?.name?.toLowerCase().includes(term)
-    )
-  })
+  const filteredDocs = docs
 
   function handleContinue() {
     if (!selectedDocId) return
@@ -215,7 +240,7 @@ export default function IssuedDocsPage() {
           </div>
         )}
 
-        {loading ? (
+        {loading && page === 1 ? (
           /* Loading Skeleton Table */
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
             <div className="bg-zinc-50 border-b border-zinc-200 h-12 animate-pulse" />
@@ -378,6 +403,19 @@ export default function IssuedDocsPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+            {/* Infinite Scroll Sentinel */}
+            <div ref={loadMoreRef} className="py-4 border-t border-zinc-100 flex items-center justify-center gap-2 text-xs text-zinc-400 bg-zinc-50/50">
+              {loading && page > 1 ? (
+                <>
+                  <Loader2 size={14} className="animate-spin text-brand-600" />
+                  <span>Loading more certificates...</span>
+                </>
+              ) : page < totalPages ? (
+                <span>Scroll down to load more</span>
+              ) : totalCount > 0 ? (
+                <span className="font-semibold text-zinc-400">All {totalCount} certificates loaded</span>
+              ) : null}
             </div>
           </div>
         )}

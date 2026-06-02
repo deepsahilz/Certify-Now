@@ -64,11 +64,18 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
       const pdfjsLib = await import('pdfjs-dist')
       pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`
 
-      // Pre-load all font families used in fields to prevent rendering default fallback fonts
-      const fontFamilies = Array.from(new Set(fields.map(f => f.fontFamily).filter(Boolean)))
-      const fontLoads = fontFamilies.map(font => {
-        return document.fonts.load(`16px "${font}"`)
-          .catch(e => console.warn(`Failed to preload font ${font}:`, e))
+      // Pre-load all font families and style variants used in fields to prevent rendering default fallback fonts
+      const fontLoads = []
+      fields.forEach(field => {
+        const font = field.fontFamily || 'OpenSans'
+        const isBold = field.fontWeight === 'bold'
+        const isItalic = field.fontStyle === 'italic'
+        const stylePrefix = (isBold && isItalic) ? 'bold italic ' : isBold ? 'bold ' : isItalic ? 'italic ' : ''
+        
+        fontLoads.push(
+          document.fonts.load(`${stylePrefix}16px "${font}"`)
+            .catch(e => console.warn(`Failed to preload font ${stylePrefix}${font}:`, e))
+        )
       })
       await Promise.all(fontLoads)
 
@@ -151,6 +158,7 @@ export default function CertificatePreview({ assetPath, fields, recipient, origi
           fontFamily: field.fontFamily ?? 'OpenSans',
           fill: field.color ?? '#111827',
           fontWeight: field.fontWeight ?? 'normal',
+          fontStyle: field.fontStyle ?? 'normal',
           textAlign: field.align ?? 'left',
           selectable: false,
           evented: false,

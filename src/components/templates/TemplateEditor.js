@@ -86,14 +86,14 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
         obj.set({
           left: field.x, top: field.y, width: field.width, fontSize: field.fontSize,
           fontFamily: field.fontFamily || 'OpenSans', fill: field.color || '#111827',
-          fontWeight: field.fontWeight || 'normal', textAlign: field.align || 'center',
+          fontWeight: field.fontWeight || 'normal', fontStyle: field.fontStyle || 'normal', textAlign: field.align || 'center',
           scaleX: 1, scaleY: 1
         })
       } else {
         const text = new Textbox(field.key, {
           left: field.x, top: field.y, width: field.width, fontSize: field.fontSize,
           fontFamily: field.fontFamily || 'OpenSans', fill: field.color || '#111827',
-          fontWeight: field.fontWeight || 'normal', textAlign: field.align || 'center',
+          fontWeight: field.fontWeight || 'normal', fontStyle: field.fontStyle || 'normal', textAlign: field.align || 'center',
           data: { fieldId: field.id },
           editable: false, lockUniScaling: true, cornerSize: 7,
           cornerColor: '#7c3aed', borderColor: '#7c3aed', cornerStrokeColor: '#7c3aed',
@@ -145,7 +145,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     const newField = {
       id: fieldId, label: placeholder.label, key: placeholder.key,
       x: 60 + offset, y: 60 + offset, width: 320, fontSize: 24,
-      fontFamily: 'OpenSans', fontWeight: 'normal',
+      fontFamily: 'OpenSans', fontWeight: 'normal', fontStyle: 'normal',
       color: '#111827', align: 'center',
       ...(placeholder.key === '[id]' ? { idPrefix: '', idLength: 8, idType: 'alphanumeric' } : {})
     }
@@ -153,7 +153,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     const text = new Textbox(placeholder.key, {
       left: newField.x, top: newField.y,
       fontSize: newField.fontSize, fontFamily: newField.fontFamily,
-      fill: newField.color, fontWeight: newField.fontWeight,
+      fill: newField.color, fontWeight: newField.fontWeight, fontStyle: newField.fontStyle,
       textAlign: newField.align, width: newField.width,
       data: { fieldId },
       editable: false,
@@ -188,6 +188,7 @@ export default function TemplateEditor({ templateId, templateName, assetPath, ex
     if (updates.fontFamily !== undefined) obj.set('fontFamily', updates.fontFamily)
     if (updates.color !== undefined) obj.set('fill', updates.color)
     if (updates.fontWeight !== undefined) obj.set('fontWeight', updates.fontWeight)
+    if (updates.fontStyle !== undefined) obj.set('fontStyle', updates.fontStyle)
     if (updates.align !== undefined) obj.set('textAlign', updates.align)
     fabricRef.current.renderAll()
   }, [saveStateToHistory])

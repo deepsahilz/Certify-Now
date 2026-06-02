@@ -57,6 +57,8 @@ model DesignTemplate {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   docTemplates DocTemplate[]
+
+  @@index([ownerId])
 }
 
 model DocTemplate {
@@ -75,6 +77,10 @@ model DocTemplate {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   issuedDocs       IssuedDoc[]
+
+  @@index([ownerId])
+  @@index([designTemplateId])
+  @@index([emailTemplateId])
 }
 
 model IssuedDoc {
@@ -92,6 +98,9 @@ model IssuedDoc {
 
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@index([docTemplateId])
 }
 
 model EmailTemplate {
@@ -107,4 +116,6 @@ model EmailTemplate {
 
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+
+  @@index([ownerId])
 }

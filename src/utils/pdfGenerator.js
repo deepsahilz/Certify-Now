@@ -85,8 +85,21 @@ export async function generateAndDownloadCertificate(doc) {
 
   // 4. Load all required fonts dynamically based on field usage
   const fontUrls = {
-    'OpenSans': '/fonts/OpenSans.ttf',
-    'OpenSans-Bold': '/fonts/OpenSans.ttf', // We only have regular, fallback to it
+    'OpenSans': '/fonts/open_sans/OpenSans-Regular.ttf',
+    'OpenSans-Bold': '/fonts/open_sans/OpenSans-Bold.ttf',
+    'OpenSans-Italic': '/fonts/open_sans/OpenSans-Italic.ttf',
+    'OpenSans-BoldItalic': '/fonts/open_sans/OpenSans-BoldItalic.ttf',
+
+    'Poppins': '/fonts/Poppins/Poppins-Regular.ttf',
+    'Poppins-Bold': '/fonts/Poppins/Poppins-Bold.ttf',
+    'Poppins-Italic': '/fonts/Poppins/Poppins-Italic.ttf',
+    'Poppins-BoldItalic': '/fonts/Poppins/Poppins-BoldItalic.ttf',
+
+    'Roboto': '/fonts/roboto/Roboto-Regular.ttf',
+    'Roboto-Bold': '/fonts/roboto/Roboto-Bold.ttf',
+    'Roboto-Italic': '/fonts/roboto/Roboto-Italic.ttf',
+    'Roboto-BoldItalic': '/fonts/roboto/Roboto-BoldItalic.ttf',
+
     'Sohne': '/fonts/TestSohneBreit-Regular.otf',
     'Sohne-Bold': '/fonts/TestSohneBreit-Black.otf'
   }
@@ -106,16 +119,27 @@ export async function generateAndDownloadCertificate(doc) {
 
     const family = field.fontFamily || 'OpenSans'
     const isBold = field.fontWeight === 'bold'
+    const isItalic = field.fontStyle === 'italic'
+
     let fontKey = family
-    if (isBold) fontKey = `${family}-Bold`
+    if (isBold && isItalic) fontKey = `${family}-BoldItalic`
+    else if (isBold) fontKey = `${family}-Bold`
+    else if (isItalic) fontKey = `${family}-Italic`
     
-    // Fallback if not found
-    if (!fontUrls[fontKey]) fontKey = 'OpenSans'
+    // Fallback if combined variant is not in the registry
+    if (!fontUrls[fontKey]) {
+      if (isBold) fontKey = `${family}-Bold`
+      else if (isItalic) fontKey = `${family}-Italic`
+      else fontKey = family
+
+      if (!fontUrls[fontKey]) fontKey = 'OpenSans'
+    }
 
     if (!embeddedFonts[fontKey]) {
       const url = fontUrls[fontKey]
       const fontBytes = await fetch(`${window.location.origin}${url}`).then(r => r.arrayBuffer())
-      embeddedFonts[fontKey] = await pdfDoc.embedFont(fontBytes, { subset: true })
+      const isOtf = url.endsWith('.otf')
+      embeddedFonts[fontKey] = await pdfDoc.embedFont(fontBytes, { subset: !isOtf })
     }
   }
 
@@ -134,9 +158,20 @@ export async function generateAndDownloadCertificate(doc) {
     // Determine which embedded font to use
     const family = field.fontFamily || 'OpenSans'
     const isBold = field.fontWeight === 'bold'
+    const isItalic = field.fontStyle === 'italic'
+
     let fontKey = family
-    if (isBold) fontKey = `${family}-Bold`
-    if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
+    if (isBold && isItalic) fontKey = `${family}-BoldItalic`
+    else if (isBold) fontKey = `${family}-Bold`
+    else if (isItalic) fontKey = `${family}-Italic`
+    
+    if (!embeddedFonts[fontKey]) {
+      if (isBold) fontKey = `${family}-Bold`
+      else if (isItalic) fontKey = `${family}-Italic`
+      else fontKey = family
+
+      if (!embeddedFonts[fontKey]) fontKey = 'OpenSans'
+    }
     
     const fontToUse = embeddedFonts[fontKey]
 

@@ -3,68 +3,62 @@ import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, ChevronDow
 
 const AVAILABLE_FONTS = [
   'OpenSans',
+  'Poppins',
+  'Roboto',
   'Sohne'
 ]
 
-const FONTS_WITH_BOLD = ['Sohne']
+const FONT_CAPABILITIES = {
+  'OpenSans': { bold: true, italic: true },
+  'Poppins': { bold: true, italic: true },
+  'Roboto': { bold: true, italic: true },
+  'Sohne': { bold: true, italic: false }
+}
 
 export default function PropertiesToolbar({ selectedFieldData, updateField, onManualSnapshot }) {
-  const [fontDropdownOpen, setFontDropdownOpen] = useState(false)
-  const dropdownRef = useRef(null)
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setFontDropdownOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
   if (!selectedFieldData) {
     return <div className="text-sm text-zinc-400 font-medium">Select a field on the canvas to edit its properties</div>
-    // return <div className=""></div>
   }
 
   const currentFont = selectedFieldData.fontFamily || 'OpenSans'
+  const capabilities = FONT_CAPABILITIES[currentFont] || { bold: true, italic: true }
 
   return (
     <div className="flex items-center gap-4 sm:gap-6 shrink-0">
       {/* Font Family */}
       <div className="flex items-center gap-2 shrink-0">
         <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Font</span>
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setFontDropdownOpen(!fontDropdownOpen)}
-            className="flex items-center justify-between border border-zinc-300 rounded-md pl-3 pr-2 py-1 text-sm text-zinc-900 bg-white hover:bg-zinc-50 hover:border-zinc-300 transition-colors min-w-[130px] outline-none focus:border-brand-500"
+        <div className="relative">
+          <select
+            value={currentFont}
+            onChange={(e) => {
+              const newFont = e.target.value
+              onManualSnapshot()
+              
+              const caps = FONT_CAPABILITIES[newFont] || { bold: true, italic: true }
+              const updates = { fontFamily: newFont }
+              
+              if (!caps.bold && selectedFieldData.fontWeight === 'bold') {
+                updates.fontWeight = 'normal'
+              }
+              if (!caps.italic && selectedFieldData.fontStyle === 'italic') {
+                updates.fontStyle = 'normal'
+              }
+              
+              updateField(selectedFieldData.id, updates)
+            }}
+            className="appearance-none border border-zinc-300 rounded-md pl-3 pr-8 py-1 text-sm text-zinc-900 bg-white hover:bg-zinc-50 hover:border-zinc-300 transition-colors min-w-[130px] outline-none focus:border-brand-500 cursor-pointer"
             style={{ fontFamily: currentFont }}
           >
-            <span className="truncate">{currentFont}</span>
-            <ChevronDown size={14} className={`text-zinc-400 transition-transform duration-200 ${fontDropdownOpen ? 'rotate-180' : ''}`} />
-          </button>
-
-          {fontDropdownOpen && (
-            <div className="absolute top-full left-0 mt-1.5 w-full bg-white border border-zinc-200 rounded-lg shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-200">
-              <div className="py-1 flex flex-col">
-                {AVAILABLE_FONTS.map(font => (
-                  <button
-                    key={font}
-                    onClick={() => {
-                      updateField(selectedFieldData.id, { fontFamily: font })
-                      setFontDropdownOpen(false)
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm text-left hover:bg-brand-50 transition-colors"
-                  >
-                    <span style={{ fontFamily: font }} className={currentFont === font ? 'text-brand-700 font-medium' : 'text-zinc-700'}>
-                      {font}
-                    </span>
-                    {currentFont === font && <Check size={14} className="text-brand-600" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+            {AVAILABLE_FONTS.map(font => (
+              <option key={font} value={font} style={{ fontFamily: font }}>
+                {font}
+              </option>
+            ))}
+          </select>
+          <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+            <ChevronDown size={14} className="text-zinc-400" />
+          </div>
         </div>
       </div>
 
@@ -114,12 +108,42 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
 
       <div className="w-px h-6 bg-zinc-200 shrink-0" />
 
-      {/* Text Style (Disabled for now) */}
+      {/* Text Style */}
       <div className="flex items-center gap-1 shrink-0">
-        <button disabled className="p-1.5 rounded-md text-zinc-300 cursor-not-allowed transition-colors" title="Bold (Coming soon)">
+        <button
+          onClick={() => {
+            if (!capabilities.bold) return
+            const isBold = selectedFieldData.fontWeight === 'bold'
+            updateField(selectedFieldData.id, { fontWeight: isBold ? 'normal' : 'bold' })
+          }}
+          disabled={!capabilities.bold}
+          className={`p-1.5 rounded-md transition-colors ${
+            !capabilities.bold
+              ? 'opacity-40 text-zinc-300 cursor-not-allowed'
+              : selectedFieldData.fontWeight === 'bold'
+                ? 'bg-zinc-200 text-zinc-900 shadow-inner font-bold cursor-pointer'
+                : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer'
+          }`}
+          title={capabilities.bold ? 'Bold' : 'Bold (Not supported by this font)'}
+        >
           <Bold size={16} />
         </button>
-        <button disabled className="p-1.5 rounded-md text-zinc-300 cursor-not-allowed transition-colors" title="Italic (Coming soon)">
+        <button
+          onClick={() => {
+            if (!capabilities.italic) return
+            const isItalic = selectedFieldData.fontStyle === 'italic'
+            updateField(selectedFieldData.id, { fontStyle: isItalic ? 'normal' : 'italic' })
+          }}
+          disabled={!capabilities.italic}
+          className={`p-1.5 rounded-md transition-colors ${
+            !capabilities.italic
+              ? 'opacity-40 text-zinc-300 cursor-not-allowed'
+              : selectedFieldData.fontStyle === 'italic'
+                ? 'bg-zinc-200 text-zinc-900 shadow-inner italic cursor-pointer'
+                : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer'
+          }`}
+          title={capabilities.italic ? 'Italic' : 'Italic (Not supported by this font)'}
+        >
           <Italic size={16} />
         </button>
         <button disabled className="p-1.5 rounded-md text-zinc-300 cursor-not-allowed transition-colors" title="Underline (Coming soon)">
@@ -149,3 +173,4 @@ export default function PropertiesToolbar({ selectedFieldData, updateField, onMa
     </div>
   )
 }
+

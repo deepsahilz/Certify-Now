@@ -18,11 +18,29 @@ export default function useTemplateCanvas({ assetPath, existingFields, savedWidt
     let cancelled = false
 
     async function initCanvas() {
-      // Force load the custom font so it doesn't fallback to Times New Roman on first use
+      // Force load custom fonts to prevent them from falling back to default page fonts on the canvas
       try {
-        await document.fonts.load('24px OpenSans')
+        await Promise.all([
+          document.fonts.load('24px OpenSans'),
+          document.fonts.load('bold 24px OpenSans'),
+          document.fonts.load('italic 24px OpenSans'),
+          document.fonts.load('bold italic 24px OpenSans'),
+
+          document.fonts.load('24px Poppins'),
+          document.fonts.load('bold 24px Poppins'),
+          document.fonts.load('italic 24px Poppins'),
+          document.fonts.load('bold italic 24px Poppins'),
+
+          document.fonts.load('24px Roboto'),
+          document.fonts.load('bold 24px Roboto'),
+          document.fonts.load('italic 24px Roboto'),
+          document.fonts.load('bold italic 24px Roboto'),
+
+          document.fonts.load('24px Sohne'),
+          document.fonts.load('bold 24px Sohne')
+        ])
       } catch (e) {
-        console.warn('Failed to preload font', e)
+        console.warn('Failed to preload fonts', e)
       }
 
       const [{ Canvas, Image: FabricImage, Object: FabricObject }, pdfjsLib] = await Promise.all([
@@ -103,6 +121,7 @@ export default function useTemplateCanvas({ assetPath, existingFields, savedWidt
             fontFamily: field.fontFamily ?? 'OpenSans',
             fill: field.color ?? '#111827',
             fontWeight: field.fontWeight ?? 'normal',
+            fontStyle: field.fontStyle ?? 'normal',
             textAlign: field.align ?? 'left',
             width: (field.width ?? 300) * scaleFactor,
             data: { fieldId: field.id },

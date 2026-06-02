@@ -33,72 +33,66 @@ export default async function DashboardPage() {
 
   if (user) {
     try {
-      // Basic counts
-      templatesCount = await prisma.docTemplate.count({
-        where: { ownerId: user.id }
-      })
-      issuedCount = await prisma.issuedDoc.count({
-        where: { ownerId: user.id }
-      })
-      const activeRecipientsResult = await prisma.issuedDoc.groupBy({
-        by: ['recipientEmail'],
-        where: { ownerId: user.id },
-      })
+      const [
+        templatesCountResult,
+        issuedCountResult,
+        activeRecipientsResult,
+        emailSettingsResult,
+        designsCountResult,
+        recentActivityResult,
+        statusStatsResult,
+        dbTopEventsResult
+      ] = await Promise.all([
+        prisma.docTemplate.count({ where: { ownerId: user.id } }),
+        prisma.issuedDoc.count({ where: { ownerId: user.id } }),
+        prisma.issuedDoc.groupBy({
+          by: ['recipientEmail'],
+          where: { ownerId: user.id },
+        }),
+        prisma.emailSettings.findUnique({ where: { ownerId: user.id } }),
+        prisma.designTemplate.count({ where: { ownerId: user.id } }),
+        prisma.issuedDoc.findMany({
+          where: { ownerId: user.id },
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          include: {
+            docTemplate: { select: { name: true } }
+          }
+        }),
+        prisma.issuedDoc.groupBy({
+          by: ['status'],
+          where: { ownerId: user.id },
+          _count: { _all: true }
+        }),
+        prisma.docTemplate.findMany({
+          where: { ownerId: user.id },
+          select: {
+            id: true,
+            name: true,
+            _count: { select: { issuedDocs: true } }
+          },
+          orderBy: { issuedDocs: { _count: 'desc' } },
+          take: 4
+        })
+      ])
+
+      templatesCount = templatesCountResult
+      issuedCount = issuedCountResult
       activeRecipientsCount = activeRecipientsResult.length
+      isSmtpConfigured = !!emailSettingsResult?.host
+      isDesignCreated = designsCountResult > 0
+      recentActivity = recentActivityResult
 
-      // Onboarding step counts
-      const emailSettings = await prisma.emailSettings.findUnique({
-        where: { ownerId: user.id }
+      // Map status stats from the consolidated query
+      const stats = { sent: 0, failed: 0, generated: 0 }
+      statusStatsResult.forEach((item) => {
+        if (item.status === 'SENT') stats.sent = item._count._all
+        else if (item.status === 'FAILED') stats.failed = item._count._all
+        else if (item.status === 'ISSUED') stats.generated = item._count._all
       })
-      isSmtpConfigured = !!emailSettings?.host
+      statusStats = stats
 
-      const designsCount = await prisma.designTemplate.count({
-        where: { ownerId: user.id }
-      })
-      isDesignCreated = designsCount > 0
-
-      // Recent Activity
-      recentActivity = await prisma.issuedDoc.findMany({
-        where: { ownerId: user.id },
-        orderBy: { createdAt: 'desc' },
-        take: 5,
-        include: {
-          docTemplate: {
-            select: { name: true }
-          }
-        }
-      })
-
-      // Deliverability breakdowns
-      const sentCount = await prisma.issuedDoc.count({
-        where: { ownerId: user.id, status: 'SENT' }
-      })
-      const failedCount = await prisma.issuedDoc.count({
-        where: { ownerId: user.id, status: 'FAILED' }
-      })
-      const generatedCount = await prisma.issuedDoc.count({
-        where: { ownerId: user.id, status: 'ISSUED' }
-      })
-      statusStats = { sent: sentCount, failed: failedCount, generated: generatedCount }
-
-      // Top Event Templates
-      const dbTopEvents = await prisma.docTemplate.findMany({
-        where: { ownerId: user.id },
-        select: {
-          id: true,
-          name: true,
-          _count: {
-            select: { issuedDocs: true }
-          }
-        },
-        orderBy: {
-          issuedDocs: {
-            _count: 'desc'
-          }
-        },
-        take: 4
-      })
-      topEvents = dbTopEvents.map(te => ({
+      topEvents = dbTopEventsResult.map(te => ({
         id: te.id,
         name: te.name,
         count: te._count?.issuedDocs || 0
