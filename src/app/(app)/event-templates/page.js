@@ -49,13 +49,19 @@ export default function DocTemplatesPage() {
 
       <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1">
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-5">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-zinc-200 animate-pulse">
-                <div className="bg-zinc-100 h-44 rounded-t-2xl" />
-                <div className="p-4 space-y-2">
-                  <div className="h-3 bg-zinc-100 rounded-full w-3/4" />
-                  <div className="h-2.5 bg-zinc-100 rounded-full w-1/2" />
+              <div key={i} className="bg-white rounded-lg overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06)] animate-pulse">
+                <div className="bg-zinc-200 aspect-video w-full" />
+                <div className="px-4 py-2 md:py-2.5 flex w-full items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1 flex items-center gap-2">
+                    <div className="w-6 h-6 bg-zinc-200 rounded shrink-0" />
+                    <div className="flex-1 space-y-2 py-1 min-w-0">
+                      <div className="h-3 bg-zinc-200 rounded-full w-3/4" />
+                      <div className="h-2.5 bg-zinc-200 rounded-full w-1/2" />
+                    </div>
+                  </div>
+                  <div className="w-6 h-5 bg-zinc-200 rounded-lg shrink-0" />
                 </div>
               </div>
             ))}
@@ -78,7 +84,7 @@ export default function DocTemplatesPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-5">
             {docTemplates.map((dt) => (
               <DocTemplateCard key={dt.id} docTemplate={dt} onDelete={handleDelete} />
             ))}

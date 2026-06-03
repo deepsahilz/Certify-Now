@@ -202,8 +202,30 @@ export default function SettingsPage() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-8 flex justify-center py-20">
-            <Loader2 className="animate-spin text-brand-600" size={32} />
+          <div className="bg-white rounded-xl p-4 sm:p-8 shadow-sm border border-zinc-200 animate-pulse space-y-8">
+            <div className="flex items-center gap-6 pb-4">
+              {/* Avatar circle */}
+              <div className="w-16 h-16 rounded-full bg-zinc-200 flex-shrink-0" />
+              {/* Avatar description */}
+              <div className="space-y-2 flex-1">
+                <div className="h-4 bg-zinc-200 rounded-full w-24" />
+                <div className="h-3 bg-zinc-200 rounded-full w-3/4" />
+              </div>
+            </div>
+
+            <div className="space-y-6 max-w-xl">
+              {/* Input 1 */}
+              <div className="space-y-2">
+                <div className="h-4 bg-zinc-200 rounded-full w-40" />
+                <div className="h-11 bg-zinc-100 rounded-lg w-full" />
+              </div>
+              {/* Input 2 */}
+              <div className="space-y-2">
+                <div className="h-4 bg-zinc-200 rounded-full w-28" />
+                <div className="h-11 bg-zinc-100 rounded-lg w-full" />
+                <div className="h-3 bg-zinc-200 rounded-full w-2/3" />
+              </div>
+            </div>
           </div>
         ) : activeTab === 'profile' ? (
           /* Profile Settings */

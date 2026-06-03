@@ -93,9 +93,36 @@ export default function EmailTemplatesPage() {
 
       <main className="p-4 sm:p-8 w-full max-w-7xl mx-auto flex-1">
         {loading && templates.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-            <Loader2 size={28} className="animate-spin text-brand-600" />
-            <p className="text-sm text-zinc-500 font-medium">Loading templates...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-zinc-200 p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] animate-pulse flex flex-col justify-between"
+              >
+                <div className="flex items-start gap-4">
+                  {/* Icon Placeholder */}
+                  <div className="w-10 h-10 rounded-xl bg-zinc-200 shrink-0" />
+                  
+                  {/* Text Details Placeholder */}
+                  <div className="min-w-0 flex-1 space-y-2.5 py-1">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="h-3.5 bg-zinc-200 rounded-full w-2/3" />
+                      <div className="h-5 bg-zinc-200 rounded-full w-14 shrink-0" />
+                    </div>
+                    <div className="h-3 bg-zinc-200 rounded-full w-1/2" />
+                  </div>
+                </div>
+
+                {/* Footer Placeholder */}
+                <div className="border-t border-zinc-100 pt-3.5 mt-4 flex items-center justify-between">
+                  <div className="h-3 bg-zinc-200 rounded-full w-24" />
+                  <div className="flex items-center gap-1">
+                    <div className="w-7 h-7 bg-zinc-200 rounded-lg" />
+                    <div className="w-7 h-7 bg-zinc-200 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <div className="space-y-6">

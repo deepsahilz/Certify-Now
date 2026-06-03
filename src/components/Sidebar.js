@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -12,6 +13,7 @@ import {
   Library
 } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
+import { createClient } from '@/utils/supabase/client'
 
 const groups = [
   {
@@ -39,6 +41,28 @@ const groups = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname()
+  const [userEmail, setUserEmail] = useState('')
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        setUserEmail(user.email)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
 
   return (
     <>
@@ -95,14 +119,28 @@ export default function Sidebar({ isOpen, onClose }) {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-zinc-200 pt-4">
-          <form action={logout} className="w-full">
+        <div className="mt-auto border-t border-zinc-200 pt-4 flex items-center justify-between gap-2.5">
+          {userEmail ? (
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                {userEmail.slice(0, 2)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12.5px] text-zinc-700 font-semibold truncate leading-none" title={userEmail}>
+                  {userEmail}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1" />
+          )}
+          <form action={logout} className="shrink-0">
             <button
               type="submit"
-              className="flex w-full items-center gap-3 px-3 py-2 text-sm text-zinc-700 font-medium hover:text-zinc-900 rounded-lg transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-red-650 hover:text-red-650 hover:bg-red-50 transition-colors cursor-pointer"
+              title="Sign Out"
             >
-              <LogOut size={20} strokeWidth={2} className="text-zinc-500" />
-              Sign Out
+              <LogOut size={16} strokeWidth={2} />
             </button>
           </form>
         </div>

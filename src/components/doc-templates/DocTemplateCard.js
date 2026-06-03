@@ -46,19 +46,18 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
 
   return (
     <div
-      // className="group font-opensans relative bg-white rounded-lg shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.1)] hover:-translate-y-0.5 transition-all duration-200"
-      className="group font-opensans relative bg-white rounded-lg shadow-md hover:shadow-xl  transition-all duration-200"
-
+      className="group relative bg-white rounded-lg overflow-visible shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.1)] hover:-translate-y-0.5 transition-all duration-200"
+      style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
     >
       {/* Preview area — clickable to edit */}
       <button
-        // onClick={() => router.push(`/event-templates/${docTemplate.id}/edit`)}
-        className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-t-2xl"
+        onClick={() => router.push(`/event-templates/${docTemplate.id}/edit`)}
+        className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-t-2xl cursor-pointer"
         aria-label={`Edit ${docTemplate.name}`}
       >
         {/* Preview */}
         <div
-          className="relative bg-zinc-400 overflow-hidden rounded-t-lg h-30 md:h-40 border-b border-zinc-100 p-14 md:p-7 flex items-center justify-center"
+          className="relative bg-zinc-400 overflow-hidden rounded-t-lg aspect-video border-b border-zinc-100 p-3 sm:p-5 md:p-7 flex items-center justify-center"
           style={{
             backgroundImage: "url('/images/pattern (1).jpg')",
             backgroundSize: 'cover',
@@ -66,11 +65,11 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
           }}
         >
           {preview ? (
-            <div className="relative w-full h-full -mb-30 flex items-center justify-center">
+            <div className="relative w-full h-full -mb-[65%] sm:-mb-[68%] md:-mb-[72%] flex items-center justify-center">
 
               {/* Back card — lowest z, offset most */}
               <div
-                className="absolute z-[1] rounded-lg transition-transform duration-300 translate-y-[-40px] opacity-80  scale-80 "
+                className="absolute z-[1] rounded-lg transition-transform duration-300 translate-y-[-30%] opacity-80  scale-80 "
                 style={{ boxShadow: '0 -2px 8px rgba(0,0,0,0.10)' }}
               >
                 <img src={preview} alt="Design preview backdrop" className="block max-w-full rounded-lg border border-zinc-200" />
@@ -78,7 +77,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
 
               {/* Middle card */}
               <div
-                className="absolute z-[2] rounded-lg transition-transform duration-300 translate-y-[-20px] scale-90  "
+                className="absolute z-[2] rounded-lg transition-transform duration-300 translate-y-[-15%] scale-90  "
                 style={{ boxShadow: '0 -2px 6px rgba(0,0,0,0.08)' }}
               >
                 <img src={preview} alt="Design preview midground" className="block max-w-full rounded-lg border border-zinc-200" />
@@ -98,17 +97,17 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
 
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full gap-2">
-              <PenTool size={28} strokeWidth={1.5} />
-              <span className="text-xs text-zinc-400">No design linked</span>
+            <div className="flex flex-col items-center justify-center h-full gap-2 text-zinc-300">
+              <PenTool size={24} strokeWidth={1.5} />
+              <span className="text-[10px] text-zinc-400">No design linked</span>
             </div>
           )}
         </div>
       </button>
 
       {/* Footer */}
-      <div className="px-4 pb-1 pt-2.5   flex w-full items-center justify-between gap-2  ">
-        <div className='flex gap-2 items-center'>
+      <div className="px-4 py-2 md:py-2.5 flex w-full items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 48 48"
@@ -118,19 +117,16 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
             <path fill="#f5f3ff" d="M38.5 14L29 14 29 4.5z" />
             <path fill="#7c3aed" d="M16 21H33V23H16zM16 25H29V27H16zM16 29H33V31H16zM16 33H29V35H16z" />
           </svg>
-          <div className="flex flex-col">
-            <div className="min-w-0 flex-1 flex items-center gap-1.5">
-              <p className="text-[14px] capitalize font-bold text-zinc-900 truncate  leading-none">
-                {docTemplate.name}
-              </p>
-            </div>
-            {/* Bottom Metadata & Badges */}
-            <div className="flex  items-center gap-2 md:mt-1">
-              <span className="text-[11px] text-zinc-400 text-nowrap font-medium shrink-0">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] capitalize font-semibold text-zinc-900 truncate leading-snug">
+              {docTemplate.name}
+            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-[11.5px] text-nowrap text-zinc-400 font-medium">
                 Edited {relativeTime}
               </span>
-              <span className="text-zinc-300 select-none">•</span>
-              <span className="text-[11px] text-zinc-500 font-semibold shrink-0">
+              <span className="text-zinc-300 select-none text-[11px]">•</span>
+              <span className="text-[11.5px] text-zinc-500 font-semibold truncate">
                 {docTemplate.issuedCount ?? 0} issued
               </span>
             </div>
@@ -148,7 +144,7 @@ export default function DocTemplateCard({ docTemplate, onDelete }) {
           </button>
 
           {showMenu && (
-            <div className="absolute left-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-20 animate-in fade-in slide-in-from-top-1 duration-100">
+            <div className="absolute right-0 mt-1 w-36 bg-white border border-zinc-200 rounded-xl shadow-lg py-1 z-20 animate-in fade-in slide-in-from-top-1 duration-100">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
