@@ -20,6 +20,11 @@ const sohne = localFont({
 export const metadata = {
   title: 'CertifyNow',
   description: 'Premium Certificate Issuance & Management System',
+  icons: {
+    icon: '/images/certifynow.ico',
+    shortcut: '/images/certifynow.png',
+    apple: '/images/certifynow.png',
+  },
 }
 
 export default function RootLayout({ children }) {

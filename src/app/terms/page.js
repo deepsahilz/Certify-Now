@@ -8,9 +8,7 @@ export default function TermsPage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 px-6 py-4 flex items-center justify-between">
         <div className="max-w-4xl w-full mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
-              <Award size={16} className="text-white" />
-            </div>
+            <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-8 h-8 object-contain" />
             <span className="text-lg font-bold tracking-tight text-zinc-950 font-display">CertifyNow</span>
           </Link>
           <Link href="/" className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-zinc-950 transition-colors">

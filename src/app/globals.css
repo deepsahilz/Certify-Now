@@ -308,3 +308,61 @@ body {
   font-style: italic;
   font-display: swap;
 }
+
+/* ===================== LEVITATE ANIMATIONS ===================== */
+@keyframes levitate-1 {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+@keyframes levitate-2 {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(-4deg);
+  }
+}
+
+@keyframes levitate-3 {
+  0%, 100% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) translateX(6px) rotate(2deg);
+  }
+}
+
+@keyframes levitate-4 {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(-2deg);
+  }
+}
+
+.animate-levitate-1 {
+  animation: levitate-1 6s ease-in-out infinite;
+  filter: drop-shadow(0 15px 15px rgba(124, 58, 237, 0.12));
+}
+
+.animate-levitate-2 {
+  animation: levitate-2 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 15px 15px rgba(79, 70, 229, 0.12));
+}
+
+.animate-levitate-3 {
+  animation: levitate-3 9s ease-in-out infinite;
+  filter: drop-shadow(0 15px 15px rgba(168, 85, 247, 0.12));
+}
+
+.animate-levitate-4 {
+  animation: levitate-4 11s ease-in-out infinite;
+  filter: drop-shadow(0 15px 15px rgba(124, 58, 237, 0.12));
+}
+

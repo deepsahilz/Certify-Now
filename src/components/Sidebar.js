@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { 
-  LayoutDashboard, 
-  PenTool, 
-  Mail, 
-  Settings, 
-  LogOut, 
-  FileCheck, 
-  Library 
+import {
+  LayoutDashboard,
+  PenTool,
+  Mail,
+  Settings,
+  LogOut,
+  FileCheck,
+  Library
 } from 'lucide-react'
 import { logout } from '@/app/(auth)/actions'
 
@@ -51,11 +51,11 @@ export default function Sidebar({ isOpen, onClose }) {
       )}
 
       {/* Sidebar container */}
-      <div className={`w-64 h-screen border-r border-zinc-200 bg-white md:bg-zinc-50/50 flex flex-col p-4 fixed left-0 top-0 z-50 transition-transform duration-300 md:translate-x-0 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
-        <div className="mb-8 px-3 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-zinc-900 tracking-tight">CertifyNow</h1>
+      <div className={`w-64 h-screen border-r border-zinc-200 bg-white md:bg-zinc-50/50 flex flex-col p-4 fixed left-0 top-0 z-50 transition-transform duration-300 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}>
+        <div className="mb-8 px-3 flex items-center gap-2">
+          <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-6 h-6 object-contain" />
+          <h1 className="text-lg font-display font-bold text-zinc-900 -mb-[3px] tracking-tight">CertifyNow</h1>
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto">

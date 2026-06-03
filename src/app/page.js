@@ -84,15 +84,13 @@ export default function Home() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 bg-brand-600 rounded-xl flex items-center justify-center shadow-sm">
-              <Award size={18} className="text-white" />
-            </div>
+            <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-9 h-9 object-contain" />
             <span className="text-xl font-bold tracking-tight text-zinc-950 font-display">CertifyNow</span>
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">Features</a>
-            <a href="#demo" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">Interactive Demo</a>
+            {/* <a href="#demo" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">Interactive Demo</a> */}
             <a href="#workflow" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">How it Works</a>
             <a href="#faq" className="text-sm font-semibold text-zinc-500 hover:text-zinc-950 transition-colors">FAQs</a>
           </nav>
@@ -131,13 +129,7 @@ export default function Home() {
               >
                 Features
               </a>
-              <a
-                href="#demo"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-base font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
-              >
-                Interactive Demo
-              </a>
+
               <a
                 href="#workflow"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -181,14 +173,28 @@ export default function Home() {
           <div className="w-[300px] h-[300px] bg-indigo-100/40 rounded-full blur-2xl opacity-40 ml-40"></div>
         </div>
 
+        {/* Floating Levitating Images */}
+        <div className="absolute top-12 left-4 xl:left-12 w-20 h-20 lg:w-28 lg:h-28 xl:w-36 xl:h-36 opacity-90 hidden lg:block animate-levitate-1 pointer-events-none">
+          <img src="/images/cert_box.png" alt="Certificate Box" className="w-full h-full object-contain" />
+        </div>
+        <div className="absolute bottom-6 left-8 xl:left-20 w-24 h-24 lg:w-52 lg:h-52 opacity-90 hidden lg:block animate-levitate-2 pointer-events-none">
+          <img src="/images/deliver_guy.png" alt="Delivery Guy" className="w-full h-full object-contain" />
+        </div>
+        <div className="absolute top-16 right-4 xl:right-12 w-18 h-18 lg:w-24 lg:h-24 xl:w-32 xl:h-32 opacity-90 hidden lg:block animate-levitate-3 pointer-events-none">
+          <img src="/images/cube_logo.png" alt="Cube Logo" className="w-full h-full object-contain" />
+        </div>
+        <div className="absolute bottom-10 right-8 xl:right-20 w-20 h-20 lg:w-28 lg:h-28 xl:w-36 xl:h-36 opacity-90 hidden lg:block animate-levitate-4 pointer-events-none">
+          <img src="/images/trophy.png" alt="Trophy" className="w-full h-full object-contain" />
+        </div>
+
         <div className="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-100 rounded-full px-3.5 py-1 text-xs font-semibold mb-6 shadow-sm">
           <Sparkles size={12} className="text-brand-500" />
-          Introducing CertifyNow V2
+          Introducing CertifyNow
         </div>
 
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-950 font-display leading-[1.1] max-w-4xl mx-auto">
           Design, Issue, and Automate <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Beautiful Credentials</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Credentials in minutes</span>
         </h1>
 
         <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto mt-6 leading-relaxed font-medium">
@@ -247,9 +253,7 @@ export default function Home() {
           {/* Mock Sidebar */}
           <div className="w-12 sm:w-56 bg-zinc-50 border-r border-zinc-200/80 p-2 sm:p-4 flex flex-col gap-4 sm:gap-6 shrink-0 transition-all duration-300">
             <div className="flex items-center gap-2 px-1 sm:px-2">
-              <div className="w-7 h-7 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
-                <Award size={14} className="text-white" />
-              </div>
+              <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-7 h-7 object-contain shrink-0" />
               <span className="hidden sm:inline text-sm font-bold text-zinc-900 truncate">CertifyNow</span>
             </div>
 
@@ -266,7 +270,7 @@ export default function Home() {
                 <Library size={14} className="shrink-0" />
                 <span className="hidden sm:inline truncate">Event Templates</span>
               </div>
-              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
+              <div className={`flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start ${mockView === 'editor' ? 'bg-brand-50 border border-brand-100 text-brand-700' : ''}`}>
                 <PenTool size={14} className="shrink-0" />
                 <span className="hidden sm:inline truncate">Design Templates</span>
               </div>
@@ -274,7 +278,7 @@ export default function Home() {
                 <Mail size={14} className="shrink-0" />
                 <span className="hidden sm:inline truncate">Email Templates</span>
               </div>
-              <div className={`flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start ${mockView === 'editor' ? 'bg-brand-50 border border-brand-100 text-brand-700' : ''}`}>
+              <div className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 text-xs font-semibold text-zinc-600 cursor-default justify-center sm:justify-start">
                 <Settings size={14} className="shrink-0" />
                 <span className="hidden sm:inline truncate">Settings</span>
               </div>
@@ -648,9 +652,7 @@ export default function Home() {
       <footer className="border-t border-zinc-200/80 bg-white px-6 py-12 text-center text-xs text-zinc-500 font-medium">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-brand-600 rounded-lg flex items-center justify-center">
-              <Award size={12} className="text-white" />
-            </div>
+            <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-6 h-6 object-contain" />
             <span className="text-sm font-bold text-zinc-950 font-display">CertifyNow</span>
           </div>
 

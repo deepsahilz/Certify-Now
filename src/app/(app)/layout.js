@@ -24,6 +24,7 @@ export default function AppLayout({ children }) {
             >
               <Menu size={20} />
             </button>
+            <img src="/images/certifynow.png" alt="CertifyNow Logo" className="w-6 h-6 object-contain" />
             <span className="text-base font-bold text-zinc-900 tracking-tight">CertifyNow</span>
           </div>
         </div>
