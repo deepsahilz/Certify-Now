@@ -33,7 +33,8 @@ export async function proxy(request) {
 
   const url = new URL(request.url)
   const isAuthPage = url.pathname === '/login' || url.pathname === '/signup'
-  const isProtectedRoute = !isAuthPage && url.pathname !== '/' && !url.pathname.startsWith('/api') && !url.pathname.startsWith('/_next')
+  const isCallbackPage = url.pathname === '/callback'
+  const isProtectedRoute = !isAuthPage && !isCallbackPage && url.pathname !== '/' && !url.pathname.startsWith('/api') && !url.pathname.startsWith('/_next')
 
   // Redirect to login if accessing protected route without session
   if (isProtectedRoute && !user) {

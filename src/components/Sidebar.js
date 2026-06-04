@@ -12,7 +12,6 @@ import {
   FileCheck,
   Library
 } from 'lucide-react'
-import { logout } from '@/app/(auth)/actions'
 import { createClient } from '@/utils/supabase/client'
 
 const groups = [
@@ -42,6 +41,18 @@ const groups = [
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname()
   const [userEmail, setUserEmail] = useState('')
+
+  const handleLogout = async (e) => {
+    e.preventDefault()
+    try {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+      window.location.href = '/login'
+    } catch (error) {
+      console.error('Logout error:', error)
+      window.location.href = '/login'
+    }
+  }
 
   useEffect(() => {
     const supabase = createClient()
@@ -134,7 +145,7 @@ export default function Sidebar({ isOpen, onClose }) {
           ) : (
             <div className="flex-1" />
           )}
-          <form action={logout} className="shrink-0">
+          <form onSubmit={handleLogout} className="shrink-0">
             <button
               type="submit"
               className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-red-650 hover:text-red-650 hover:bg-red-50 transition-colors cursor-pointer"

@@ -16,8 +16,17 @@ export async function login(prevState, formData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
+    let friendlyError = error.message
+    if (
+      error.status === 429 ||
+      error.message?.toLowerCase().includes('rate limit') ||
+      error.message?.toLowerCase().includes('security purposes') ||
+      error.message?.toLowerCase().includes('once every')
+    ) {
+      friendlyError = "Too many login attempts. Please wait a moment or continue with Google instead."
+    }
     return { 
-      error: error.message,
+      error: friendlyError,
       email: data.email,
     }
   }
@@ -40,8 +49,17 @@ export async function signup(prevState, formData) {
 
   if (error) {
     console.error("Signup error:", error)
+    let friendlyError = error.message
+    if (
+      error.status === 429 ||
+      error.message?.toLowerCase().includes('rate limit') ||
+      error.message?.toLowerCase().includes('security purposes') ||
+      error.message?.toLowerCase().includes('once every')
+    ) {
+      friendlyError = "Too many registration attempts. Please wait a moment or continue with Google instead."
+    }
     return { 
-      error: error.message,
+      error: friendlyError,
       email,
       name,
     }
@@ -61,6 +79,13 @@ export async function signup(prevState, formData) {
       console.error("Database sync error:", dbError)
       // In production, you might want to handle this gracefully
       return { error: "Failed to create user profile. Please try again." }
+    }
+  }
+
+  // If email confirmation is enabled, the session will be null on signup
+  if (!authData?.session) {
+    return {
+      message: "Registration successful! Please check your email to confirm your account."
     }
   }
 
